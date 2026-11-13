@@ -8,6 +8,8 @@
         "package-lock.json",
         "test/data",
         "examples/data",
-        "site/templates"
+        "site/templates",
+	"build/**",
+	"*.min.js"
     ]
 }
