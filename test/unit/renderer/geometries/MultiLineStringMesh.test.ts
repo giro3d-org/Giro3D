@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { LineGeometry, LineMaterial } from 'three/examples/jsm/Addons.js';
 import { describe, expect, it } from 'vitest';
 
 import LineStringMesh from '@giro3d/giro3d/renderer/geometries/LineStringMesh';
@@ -12,6 +11,8 @@ import MultiLineStringMesh, {
     isMultiLineStringMesh,
 } from '@giro3d/giro3d/renderer/geometries/MultiLineStringMesh';
 import { isSimpleGeometryMesh } from '@giro3d/giro3d/renderer/geometries/SimpleGeometryMesh';
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 
 function makeDefaultObjects() {
     const material = new LineMaterial();

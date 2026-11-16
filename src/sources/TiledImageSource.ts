@@ -9,7 +9,6 @@ import type UrlTile from 'ol/source/UrlTile';
 import type { UrlFunction } from 'ol/Tile';
 import type TileGrid from 'ol/tilegrid/TileGrid.js';
 
-import { TileRange } from 'ol';
 import { UnsignedByteType, Vector2, type Texture } from 'three';
 
 import type Extent from '../core/geographic/Extent';
@@ -27,6 +26,7 @@ import TextureGenerator from '../utils/TextureGenerator';
 import { nonNull } from '../utils/tsutils';
 import ConcurrentDownloader from './ConcurrentDownloader';
 import ImageSource, { ImageResult } from './ImageSource';
+import TileRange from 'ol/TileRange';
 
 const MIN_LEVEL_THRESHOLD = 2;
 const DEFAULT_RETRIES = 3;

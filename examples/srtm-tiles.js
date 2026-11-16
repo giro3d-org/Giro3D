@@ -4,9 +4,10 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Feature } from 'ol';
 import { fromExtent } from 'ol/geom/Polygon.js';
 import { Stroke, Style } from 'ol/style.js';
+import Feature from 'ol/Feature.js';
+
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 
 import ColorMap from '@giro3d/giro3d/core/ColorMap.js';

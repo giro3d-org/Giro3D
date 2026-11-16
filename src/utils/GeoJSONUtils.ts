@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: MIT
  */
 
+import Feature from 'ol/Feature';
 import type { Geometry } from 'ol/geom';
 
-import { Feature } from 'ol';
 import {
     GeometryCollection,
     LineString,
