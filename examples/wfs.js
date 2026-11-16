@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { getUid } from 'ol';
 import { GeoJSON } from 'ol/format.js';
+import { getUid } from 'ol/util.js';
 import { Stroke, Style } from 'ol/style.js';
 import { MathUtils, Vector3 } from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';

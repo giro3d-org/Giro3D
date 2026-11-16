@@ -4,13 +4,13 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Feature } from 'ol';
 import { Point } from 'ol/geom';
 import { describe, beforeEach, it, expect, vitest } from 'vitest';
 
 import CoordinateSystem from '@giro3d/giro3d/core/geographic/CoordinateSystem';
 import Extent from '@giro3d/giro3d/core/geographic/Extent';
 import StaticFeatureSource from '@giro3d/giro3d/sources/StaticFeatureSource';
+import Feature from 'ol/Feature';
 
 let sourceWithTransformation: StaticFeatureSource;
 let sourceWithoutTransformation: StaticFeatureSource;

@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { createCanvasContext2D } from 'ol/dom.js';
 import GeoJSON from 'ol/format/GeoJSON.js';
 import { OSM } from 'ol/source.js';
 import { Fill, Stroke, Style } from 'ol/style.js';
