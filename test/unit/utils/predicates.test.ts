@@ -30,10 +30,10 @@ import {
     Vector3,
     Vector4,
 } from 'three';
-import { CSS2DObject } from 'three/examples/jsm/Addons.js';
 import { expect, it, vitest } from 'vitest';
 
 import * as p from '@giro3d/giro3d/utils/predicates';
+import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 
 it('isObject3D', () => {
     expect(p.isObject3D(null)).toEqual(false);

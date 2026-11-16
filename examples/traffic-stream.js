@@ -5,8 +5,8 @@
  */
 
 import { VideoTexture, PlaneGeometry, Mesh, MeshBasicMaterial, DoubleSide } from 'three';
-import { CSS2DObject } from 'three/examples/jsm/Addons.js';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
+import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 
 import Coordinates from '@giro3d/giro3d/core/geographic/Coordinates.js';
 import CoordinateSystem from '@giro3d/giro3d/core/geographic/CoordinateSystem.js';

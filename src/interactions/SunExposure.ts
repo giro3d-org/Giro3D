@@ -43,7 +43,7 @@ import {
 } from 'three';
 import { Lut } from 'three/examples/jsm/math/Lut.js';
 import { MeshSurfaceSampler } from 'three/examples/jsm/math/MeshSurfaceSampler.js';
-import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 import type Disposable from '../core/Disposable';
 import type Instance from '../core/Instance';
@@ -449,7 +449,7 @@ function createNonInstancedMesh(mesh: InstancedMesh): Mesh {
         geometries.push(geom);
     }
 
-    const staticGeometry = BufferGeometryUtils.mergeGeometries(geometries);
+    const staticGeometry = mergeGeometries(geometries);
 
     const result = new Mesh(staticGeometry, mesh.material);
     mesh.matrixWorld.decompose(result.position, result.quaternion, result.scale);
