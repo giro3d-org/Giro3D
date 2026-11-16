@@ -1,0 +1,35 @@
+{
+    "ignorePatterns": ["test/data"],
+    "plugins": ["import"],
+    "jsPlugins": ["@tony.ganchev/eslint-plugin-header"],
+    "rules": {
+        "import/no-cycle": "error",
+
+        "no-restricted-imports": [
+            "error",
+            {
+                "paths": [
+                    {
+                        "name": "three/examples/jsm/Addons.js",
+                        "message": "This prevents consumers from properly tree-shaking Giro3D. Use a direct import instead."
+                    },
+
+                    {
+                        "name": "ol",
+                        "allowTypeImports": true,
+                        "message": "This reduces tree-shaking capabilities of Giro3D. Use a direct import instead."
+                    }
+                ]
+            }
+        ],
+
+        "@tony.ganchev/header/header": [
+            "error",
+            {
+                "header": {
+                    "file": "license-header.js"
+                }
+            }
+        ]
+    }
+}
