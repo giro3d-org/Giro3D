@@ -43,6 +43,7 @@ The new `Viewshed` displays visible and occluded regions in a fully customizable
 - **DrapedFeatureCollection**: properly handle opacity of features
 - **DrawToolPanel**: correctly handle globe coordinates
 - **Tiles3D**: listen for root tileset load event
+- **ColorLayer**: fix picking features on globes
 - **ConcurrentDownloader**: clear the real timeout handle instead of the configured duration
 - **renderer**: set viewport/scissor directly on render target
 - **core**: account for pixel ratio in sse
