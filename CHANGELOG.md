@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0.9 (2026-12-01)
+
+### Fix
+
+- **MainLoop**: cancel animation frame requests when disposed (#711)
+
 ## v2.0.8 (2026-11-26)
 
 ### Perf
