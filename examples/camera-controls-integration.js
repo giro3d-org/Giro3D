@@ -7,13 +7,13 @@
 import CameraControls from 'camera-controls';
 import {
     Box3,
-    Clock,
     CubeTextureLoader,
     Matrix4,
     Quaternion,
     Raycaster,
     Sphere,
     Spherical,
+    Timer,
     Vector2,
     Vector3,
     Vector4,
@@ -90,12 +90,13 @@ controls.mouseButtons.right = CameraControls.ACTION.ROTATE;
 controls.mouseButtons.wheel = CameraControls.ACTION.DOLLY;
 controls.mouseButtons.middle = CameraControls.ACTION.DOLLY;
 
-const clock = new Clock();
+const clock = new Timer();
 
 // Update controls from event loop - this replaces the requestAnimationFrame logic from
 // camera-controls sample code
 instance.addEventListener('before-camera-update', () => {
     // Called from Giro3D
+    clock.update();
     const delta = clock.getDelta();
     const hasControlsUpdated = controls.update(delta);
     if (hasControlsUpdated) {
@@ -119,7 +120,7 @@ const executeInteraction = callback => {
 
     // As mainloop can pause, before-camera-update can be triggered irregularly
     // Make sure to "reset" the clock to enable smooth transitions with camera-controls
-    clock.getDelta();
+    clock.update();
     // Dispatch events so Giro3D gets notified
     controls.dispatchEvent({ type: 'update' });
     return res;

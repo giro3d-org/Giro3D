@@ -184,7 +184,7 @@ function estimateSize(texture: Texture): number {
     const channels = getChannelCount(texture.format);
     const bpp = getBytesPerChannel(texture.type);
 
-    return texture.image.width * texture.image.height * channels * bpp;
+    return texture.width * texture.height * channels * bpp;
 }
 
 /**
@@ -685,10 +685,10 @@ function computeMinMax(
     noDataValue = 0,
     interpretation = Interpretation.Raw,
 ): { min: number; max: number } | null {
-    if (isDataTexture(texture)) {
+    if (isDataTexture(texture) && texture.source.data.data) {
         const channelCount = getChannelCount(texture.format);
         return computeMinMaxFromBuffer(
-            texture.image.data,
+            texture.source.data.data,
             noDataValue,
             interpretation,
             channelCount,
@@ -734,7 +734,7 @@ function getTextureMemoryUsage(context: GetMemoryUsageContext, texture: Texture)
         const { width, height } = texture.source.data;
         context.objects.set(texture.id, { gpuMemory: width * height * 4, cpuMemory: 0 });
     } else {
-        const { width, height } = texture.image;
+        const { width, height } = texture;
 
         const bytes =
             width * height * getBytesPerChannel(texture.type) * getChannelCount(texture.format);

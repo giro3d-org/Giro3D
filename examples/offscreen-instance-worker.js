@@ -6,7 +6,6 @@
 
 import {
     AnimationMixer,
-    Clock,
     Color,
     DirectionalLight,
     Fog,
@@ -14,6 +13,7 @@ import {
     Mesh,
     MeshPhongMaterial,
     PlaneGeometry,
+    Timer,
     Vector2,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -26,7 +26,7 @@ let instance;
 let camera;
 let mixers = [];
 let models = [];
-const clock = new Clock();
+const clock = new Timer();
 
 // pickObjectsAt() returns the specific mesh that was hit (a GLTF skeleton bone/mesh), not the
 // top-level model group added via instance.add(); walk up to find which of the three models it
@@ -43,6 +43,7 @@ function findModelAncestor(object) {
 }
 
 function tick() {
+    clock.update();
     const delta = clock.getDelta();
 
     // AnimationMixer runs exactly as it would with plain Three.js, independently of the camera;

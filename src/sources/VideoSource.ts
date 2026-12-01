@@ -122,7 +122,7 @@ export default class VideoSource extends ImageSource<VideoSourceEvents> {
     private async loadVideo(): Promise<void> {
         if (typeof this._source === 'string') {
             this._texture = await this.fetchVideo(this._source);
-            this._video = this._texture?.image;
+            this._video = this._texture?.source.data ?? null;
         } else if (this._source instanceof HTMLVideoElement) {
             this._texture = new VideoTexture(this._source);
             this._video = this._source;

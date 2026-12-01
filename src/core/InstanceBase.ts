@@ -7,7 +7,6 @@
 import type { OrthographicCamera, PerspectiveCamera } from 'three';
 
 import {
-    Clock,
     EventDispatcher,
     Group,
     Object3D,
@@ -193,7 +192,6 @@ abstract class InstanceBase extends EventDispatcher<InstanceEvents> {
     protected readonly _threeObjects: Group;
     protected readonly _entities: Set<Entity>;
     protected _disposed = false;
-    private readonly _pickingClock: Clock;
 
     protected constructor(engine: C3DEngine, options: InstanceBaseOptions) {
         super();
@@ -232,8 +230,6 @@ abstract class InstanceBase extends EventDispatcher<InstanceEvents> {
         this._scene.add(this._threeObjects);
 
         this._entities = new Set();
-
-        this._pickingClock = new Clock(false);
     }
 
     /** Gets the CRS used in this instance. */
@@ -538,7 +534,8 @@ abstract class InstanceBase extends EventDispatcher<InstanceEvents> {
      */
     public pickObjectsAt(canvasCoords: Vector2, options: PickObjectsAtOptions = {}): PickResult[] {
         this.dispatchEvent({ type: 'picking-start' });
-        this._pickingClock.start();
+
+        const start = performance.now();
 
         let results: PickResult[] = [];
         const sources =
@@ -599,8 +596,8 @@ abstract class InstanceBase extends EventDispatcher<InstanceEvents> {
             });
         }
 
-        const elapsed = this._pickingClock.getElapsedTime();
-        this._pickingClock.stop();
+        const end = performance.now();
+        const elapsed = (end - start) / 1000;
         this.dispatchEvent({ type: 'picking-end', elapsed, results });
 
         return results;

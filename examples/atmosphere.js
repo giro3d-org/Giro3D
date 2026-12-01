@@ -5,13 +5,13 @@
  */
 
 import {
-    Clock,
     Color,
     DirectionalLight,
     Mesh,
     MeshBasicMaterial,
     MeshStandardMaterial,
     SphereGeometry,
+    Timer,
     Vector3,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -186,20 +186,16 @@ instance.add(sunlight.target);
 const apparentSunCourseRadius = ellipsoid.semiMajorAxis * 2;
 const actualSunCourseRAdius = ellipsoid.semiMajorAxis * 200;
 
-const clock = new Clock();
+const clock = new Timer();
 let time = 0;
 const actualSunPosition = new Vector3(0, 0, 0);
 
 const updateSunPosition = () => {
     requestAnimationFrame(updateSunPosition);
 
+    clock.update();
     if (!params.automaticSunRotation) {
-        clock.stop();
         return;
-    }
-
-    if (!clock.running) {
-        clock.start();
     }
 
     const speed = -1;

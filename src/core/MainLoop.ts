@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Clock, MathUtils, Plane, Sphere, Vector3 } from 'three';
+import { MathUtils, Plane, Sphere, Timer, Vector3 } from 'three';
 
 import type Entity from '../entities/Entity';
 import type View from '../renderer/View';
@@ -67,7 +67,7 @@ class MainLoop implements Disposable {
     private _automaticCameraPlaneComputation = true;
     private _updateLoopRestarted: boolean;
     private readonly _changeSources: Set<unknown>;
-    private readonly _clock = new Clock();
+    private readonly _timer = new Timer();
     private _frame = 0;
     private _animationFrameRequestHandle: number | null = null;
     private _disposed = false;
@@ -229,7 +229,8 @@ class MainLoop implements Disposable {
             return;
         }
 
-        const dt = this._clock.getDelta() * 1000;
+        this._timer.update();
+        const dt = this._timer.getDelta() * 1000;
 
         const frame = this._frame++;
 

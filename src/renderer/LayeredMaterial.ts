@@ -656,7 +656,7 @@ class LayeredMaterial extends ShaderMaterial implements MemoryUsage {
                 let textureSize = new Vector2(0, 0);
                 const image = tex.image;
                 if (image != null) {
-                    textureSize = new Vector2(image.width, image.height);
+                    textureSize = new Vector2(tex.width, tex.height);
                 }
 
                 const rgb = info.color;
@@ -779,8 +779,8 @@ class LayeredMaterial extends ShaderMaterial implements MemoryUsage {
 
             const layerTexture = this._texturesInfo.color.infos[idx].texture;
 
-            const w = layerTexture?.image?.width ?? EMPTY_IMAGE_SIZE;
-            const h = layerTexture?.image?.height ?? EMPTY_IMAGE_SIZE;
+            const w = layerTexture?.width ?? EMPTY_IMAGE_SIZE;
+            const h = layerTexture?.height ?? EMPTY_IMAGE_SIZE;
 
             updateOffsetScale(
                 new Vector2(w, h),
@@ -855,7 +855,7 @@ class LayeredMaterial extends ShaderMaterial implements MemoryUsage {
 
         const uniform = this.uniforms.elevationLayer.value;
         uniform.offsetScale = pitch;
-        uniform.textureSize = new Vector2(texture.image.width, texture.image.height);
+        uniform.textureSize = new Vector2(texture.width, texture.height);
         uniform.color = new Vector4(1, 1, 1, 1);
         uniform.brightnessContrastSaturation = new Vector3(1, 1, 1);
         uniform.elevationRange = new Vector2();
@@ -1205,8 +1205,8 @@ class LayeredMaterial extends ShaderMaterial implements MemoryUsage {
                 const texture = this._texturesInfo.color.infos[i].texture;
 
                 // compute offset / scale
-                const w = texture?.image?.width ?? EMPTY_IMAGE_SIZE;
-                const h = texture?.image?.height ?? EMPTY_IMAGE_SIZE;
+                const w = texture?.width ?? EMPTY_IMAGE_SIZE;
+                const h = texture?.height ?? EMPTY_IMAGE_SIZE;
                 const xRatio = w / this.composerWidth;
                 const yRatio = h / this.composerHeight;
                 this._texturesInfo.color.infos[i].offsetScale = new OffsetScale(

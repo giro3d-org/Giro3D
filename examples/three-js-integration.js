@@ -6,7 +6,6 @@
 
 import {
     AnimationMixer,
-    Clock,
     Color,
     DirectionalLight,
     Fog,
@@ -14,6 +13,7 @@ import {
     Mesh,
     MeshPhongMaterial,
     PlaneGeometry,
+    Timer,
     Vector3,
 } from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
@@ -41,7 +41,7 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.2;
 instance.view.setControls(controls);
 
-const clock = new Clock();
+const clock = new Timer();
 
 // we can access the THREE.js scene directly
 instance.scene.background = new Color(0xa0a0a0);
@@ -128,6 +128,7 @@ loader.load('https://threejs.org/examples/models/gltf/Soldier.glb', gltf => {
 
     // you can hook yourself to event of the rendering loop.
     instance.addEventListener('after-camera-update', () => {
+        clock.update();
         const delta = clock.getDelta();
 
         for (const mixer of mixers) {

@@ -156,11 +156,12 @@ instance.addEventListener('after-render', () => {
 Inspector.attach('inspector', instance);
 StatusBar.bind(instance);
 
-const clock = new THREE.Clock();
+const clock = new THREE.Timer();
 
 function animate() {
     requestAnimationFrame(animate);
-    const t = clock.getElapsedTime();
+    clock.update();
+    const t = clock.getElapsed();
     observer.set(Math.cos(t * 0.25) * 80, Math.sin(t * 0.25) * 80, 10);
     observerDir.set(-Math.cos(t * 0.25), -Math.sin(t * 0.25), 0);
     observerMesh.position.copy(observer);

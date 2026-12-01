@@ -49,13 +49,8 @@ const tmpCoords = new Coordinates(CoordinateSystem.epsg4326, 0, 0);
  * @param texture - The texture to purge.
  */
 function onTextureUploaded(texture: Texture): void {
-    // The texture is empty.
-    if (texture.image == null) {
-        return;
-    }
-
     if ((texture as DataTexture).isDataTexture) {
-        texture.image.data = null;
+        texture.source.data = null;
     } else if ((texture as CanvasTexture).isCanvasTexture) {
         texture.source.data = null;
     }
@@ -337,8 +332,8 @@ class LayerComposer implements MemoryUsage {
         const rect = Rect.fromExtent(extent);
         const comp = new WebGLComposer({
             extent: rect,
-            width: texture.image.width,
-            height: texture.image.height,
+            width: texture.width,
+            height: texture.height,
             webGLRenderer: this.webGLRenderer,
             textureDataType: options.outputType,
             pixelFormat: this.pixelFormat,
