@@ -5,7 +5,7 @@
  */
 
 import type { ColorRepresentation } from 'three';
-import type { OBB } from 'three/examples/jsm/Addons.js';
+import type { OBB } from 'three/examples/jsm/math/OBB.js';
 
 import { Box3, Box3Helper, Color, Matrix4, Object3D, Vector3 } from 'three';
 

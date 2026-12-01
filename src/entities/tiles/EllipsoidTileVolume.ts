@@ -5,7 +5,7 @@
  */
 
 import { Box3, MathUtils, Matrix3, Matrix4, Plane, type Sphere, Vector2, Vector3 } from 'three';
-import { OBB } from 'three/examples/jsm/Addons.js';
+import { OBB } from 'three/examples/jsm/math/OBB.js';
 
 import type ElevationRange from '../../core/ElevationRange';
 import type Ellipsoid from '../../core/geographic/Ellipsoid';

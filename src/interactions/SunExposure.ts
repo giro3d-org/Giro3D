@@ -41,7 +41,9 @@ import {
     WebGLRenderTarget,
     type Object3D,
 } from 'three';
-import { BufferGeometryUtils, Lut, MeshSurfaceSampler } from 'three/examples/jsm/Addons.js';
+import { Lut } from 'three/examples/jsm/math/Lut.js';
+import { MeshSurfaceSampler } from 'three/examples/jsm/math/MeshSurfaceSampler.js';
+import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 import type Disposable from '../core/Disposable';
 import type Instance from '../core/Instance';
