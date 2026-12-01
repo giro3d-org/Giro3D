@@ -787,8 +787,8 @@ async function readDepthTexture(
     texture: DepthTexture,
     renderer: WebGLRenderer,
 ): Promise<Float32Array> {
-    const width = texture.image.width;
-    const height = texture.image.height;
+    const width = texture.width;
+    const height = texture.height;
 
     const tempScene = new Scene();
     const quad = new Mesh(QUAD, depthToRGBAMaterial);

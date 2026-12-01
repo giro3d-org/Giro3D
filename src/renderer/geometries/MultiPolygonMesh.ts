@@ -10,12 +10,12 @@ import { Object3D } from 'three';
 
 import type PolygonMesh from './PolygonMesh';
 import type SimpleGeometryMesh from './SimpleGeometryMesh';
-import type { DefaultUserData, SimpleGeometryMeshEventMap } from './SimpleGeometryMesh';
+import type { DefaultUserData } from './SimpleGeometryMesh';
 
 import { isPolygonMesh } from './PolygonMesh';
 
 export default class MultiPolygonMesh<UserData extends DefaultUserData = DefaultUserData>
-    extends Object3D<SimpleGeometryMeshEventMap>
+    extends Object3D
     implements SimpleGeometryMesh<UserData>
 {
     public readonly isSimpleGeometryMesh = true as const;
@@ -48,9 +48,9 @@ export default class MultiPolygonMesh<UserData extends DefaultUserData = Default
         });
     }
 
-    public dispose(): void {
+    public override dispose(): void {
+        super.dispose();
         this.traversePolygons(p => p.dispose());
-        this.dispatchEvent({ type: 'dispose' });
     }
 }
 

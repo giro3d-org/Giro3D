@@ -80,6 +80,8 @@ export function isMatrix3(obj: unknown): obj is Matrix3 {
     return isObject(obj) && (obj as Matrix3).isMatrix3 === true;
 }
 export function isMatrix4(obj: unknown): obj is Matrix4 {
+    // @ts-expect-error issue with the @three/types library,
+    // see https://github.com/three-types/three-ts-types/pull/2682
     return isObject(obj) && (obj as Matrix4).isMatrix4 === true;
 }
 export function isRenderTarget(obj: unknown): obj is RenderTarget {

@@ -103,13 +103,11 @@ export default class PointMesh<UserData extends DefaultUserData = DefaultUserDat
         this.visible = options.material != null;
     }
 
-    public dispose(): void {
+    public override dispose(): void {
+        super.dispose();
         this.geometry.dispose();
         // Don't dispose the material as it is not owned by this mesh.
-
-        // @ts-expect-error dispose is not known because the types for three.js
         // "forget" to expose event map to subclasses.
-        this.dispatchEvent({ type: 'dispose' });
     }
 }
 

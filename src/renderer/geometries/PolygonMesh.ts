@@ -10,15 +10,15 @@ import type { Vector3 } from 'three';
 import { Object3D } from 'three';
 
 import type LineStringMesh from './LineStringMesh';
+import type { DefaultUserData } from './SimpleGeometryMesh';
 import type SimpleGeometryMesh from './SimpleGeometryMesh';
-import type { DefaultUserData, SimpleGeometryMeshEventMap } from './SimpleGeometryMesh';
 import type SurfaceMesh from './SurfaceMesh';
 
 /**
  * Represents a single polygon geometry, including the surface and the rings.
  */
 export default class PolygonMesh<UserData extends DefaultUserData = DefaultUserData>
-    extends Object3D<SimpleGeometryMeshEventMap>
+    extends Object3D
     implements SimpleGeometryMesh
 {
     public readonly isSimpleGeometryMesh = true as const;
@@ -101,10 +101,9 @@ export default class PolygonMesh<UserData extends DefaultUserData = DefaultUserD
         }
     }
 
-    public dispose(): void {
+    public override dispose(): void {
         this._surface?.dispose();
         this._linearRings?.forEach(ring => ring.dispose());
-        this.dispatchEvent({ type: 'dispose' });
     }
 }
 

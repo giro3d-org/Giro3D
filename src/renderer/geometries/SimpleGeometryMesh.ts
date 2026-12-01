@@ -8,10 +8,6 @@ import type { Object3D, Object3DEventMap, Vector3 } from 'three';
 
 export type DefaultUserData = Record<string, unknown>;
 
-export interface SimpleGeometryMeshEventMap extends Object3DEventMap {
-    dispose: unknown;
-}
-
 export type SimpleGeometryMeshTypes =
     | 'PointMesh'
     | 'MultiPointMesh'
@@ -25,16 +21,11 @@ export type SimpleGeometryMeshTypes =
  */
 interface SimpleGeometryMesh<
     UserData extends DefaultUserData = DefaultUserData,
-    TEvents extends SimpleGeometryMeshEventMap = SimpleGeometryMeshEventMap,
+    TEvents extends Object3DEventMap = Object3DEventMap,
 > extends Object3D<TEvents> {
     isSimpleGeometryMesh: true;
     type: SimpleGeometryMeshTypes;
     geometryOrigin: Vector3 | undefined;
-    /**
-     * Disposes the resources owned by this mesh.
-     */
-    dispose(): void;
-
     userData: Partial<UserData>;
 
     /**

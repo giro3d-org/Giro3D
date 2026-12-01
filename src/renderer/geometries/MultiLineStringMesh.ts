@@ -10,12 +10,12 @@ import { Object3D } from 'three';
 
 import type LineStringMesh from './LineStringMesh';
 import type SimpleGeometryMesh from './SimpleGeometryMesh';
-import type { DefaultUserData, SimpleGeometryMeshEventMap } from './SimpleGeometryMesh';
+import type { DefaultUserData } from './SimpleGeometryMesh';
 
 import { isLineStringMesh } from './LineStringMesh';
 
 export default class MultiLineStringMesh<UserData extends DefaultUserData = DefaultUserData>
-    extends Object3D<SimpleGeometryMeshEventMap>
+    extends Object3D
     implements SimpleGeometryMesh<UserData>
 {
     public readonly isSimpleGeometryMesh = true as const;
@@ -36,9 +36,9 @@ export default class MultiLineStringMesh<UserData extends DefaultUserData = Defa
         this.add(...lineStrings);
     }
 
-    public dispose(): void {
+    public override dispose(): void {
+        super.dispose();
         this.traverseLineStrings(ls => ls.dispose());
-        this.dispatchEvent({ type: 'dispose' });
     }
 
     /**

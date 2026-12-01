@@ -146,7 +146,7 @@ class FeatureTile extends Group {
         this.boundingBox = options.boundingBox;
     }
 
-    public dispose(set: Set<string | number>): void {
+    public disposeObjects(set: Set<string | number>): void {
         this.traverse(obj => {
             if (isSimpleGeometryMesh<MeshUserData>(obj)) {
                 obj.dispose();
@@ -950,7 +950,7 @@ class FeatureCollection<UserData = EntityUserData> extends Entity3D<Entity3DEven
     }
 
     private disposeTile(tile: FeatureTile): void {
-        tile.dispose(this._tileIdSet);
+        tile.disposeObjects(this._tileIdSet);
         this._rootMeshes.length = 0;
     }
 
@@ -1082,7 +1082,7 @@ class FeatureCollection<UserData = EntityUserData> extends Entity3D<Entity3DEven
         return requestChildrenUpdate ? tile.children.filter(c => isFeatureTile(c)) : undefined;
     }
 
-    private subdivideNode(context: Context, node: FeatureTile): void {
+    private subdivideNode(_context: Context, node: FeatureTile): void {
         if (!node.children.some(n => n.userData.parentEntity === this)) {
             const extents = node.userData.extent.split(2, 2);
 

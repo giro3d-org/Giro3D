@@ -10,12 +10,12 @@ import { Object3D } from 'three';
 
 import type PointMesh from './PointMesh';
 import type SimpleGeometryMesh from './SimpleGeometryMesh';
-import type { DefaultUserData, SimpleGeometryMeshEventMap } from './SimpleGeometryMesh';
+import type { DefaultUserData } from './SimpleGeometryMesh';
 
 import { isPointMesh } from './PointMesh';
 
 export default class MultiPointMesh<UserData extends DefaultUserData = DefaultUserData>
-    extends Object3D<SimpleGeometryMeshEventMap>
+    extends Object3D
     implements SimpleGeometryMesh<UserData>
 {
     public readonly isSimpleGeometryMesh = true as const;
@@ -47,9 +47,9 @@ export default class MultiPointMesh<UserData extends DefaultUserData = DefaultUs
         });
     }
 
-    public dispose(): void {
+    public override dispose(): void {
+        super.dispose();
         this.traversePoints(p => p.dispose());
-        this.dispatchEvent({ type: 'dispose' });
     }
 }
 

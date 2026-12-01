@@ -64,7 +64,8 @@ export class OBBHelper extends Object3D {
      * @remarks
      * Call this method whenever this instance is no longer used in your app.
      */
-    public dispose(): void {
+    public override dispose(): void {
+        super.dispose();
         this._helper.dispose();
     }
 }

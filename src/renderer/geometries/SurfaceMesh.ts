@@ -11,12 +11,11 @@ import { Mesh } from 'three';
 import type PolygonMesh from './PolygonMesh';
 
 import { type FeatureElevation, type FeatureExtrusionOffset } from '../../core/FeatureTypes';
-import { type DefaultUserData, type SimpleGeometryMeshEventMap } from './SimpleGeometryMesh';
+import { type DefaultUserData } from './SimpleGeometryMesh';
 
 export default class SurfaceMesh<UserData extends DefaultUserData = DefaultUserData> extends Mesh<
     BufferGeometry,
-    Material,
-    SimpleGeometryMeshEventMap
+    Material
 > {
     public readonly isSurfaceMesh = true as const;
     public override readonly type = 'SurfaceMesh' as const;
@@ -55,10 +54,10 @@ export default class SurfaceMesh<UserData extends DefaultUserData = DefaultUserD
         this.updateOpacity();
     }
 
-    public dispose(): void {
+    public override dispose(): void {
+        super.dispose();
         this.geometry.dispose();
         // Don't dispose the material as it is not owned by this mesh.
-        this.dispatchEvent({ type: 'dispose' });
     }
 }
 

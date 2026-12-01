@@ -337,11 +337,12 @@ export class EllipsoidHelper extends Object3D implements Disposable {
         }
     }
 
-    public dispose(): void {
+    public override dispose(): void {
         if (this._disposed) {
             return;
         }
 
+        super.dispose();
         this._disposed = true;
         this._mesh.geometry.dispose();
         this._mesh.material.dispose();

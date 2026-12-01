@@ -22,7 +22,6 @@ import { nonNull } from '../../utils/tsutils';
 
 export interface PointCloudEventMap extends Object3DEventMap {
     'visibility-changed': unknown;
-    dispose: unknown;
 }
 
 /** Options for constructing {@link PointCloudMesh} */
@@ -81,13 +80,12 @@ class PointCloudMesh<M extends PointCloudMaterial = PointCloudMaterial>
         return nonNull(this.extent);
     }
 
-    public dispose(): void {
+    public override dispose(): void {
         if (this.disposed) {
             return;
         }
+        super.dispose();
         this.disposed = true;
-        // @ts-expect-error Points does not transmit proper event map to parent
-        this.dispatchEvent({ type: 'dispose' });
         this.geometry.dispose();
         this.material.dispose();
     }

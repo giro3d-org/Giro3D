@@ -87,7 +87,6 @@ const tempAbsolutePosition = new Vector3();
 
 export interface TileMeshEventMap extends Object3DEventMap {
     'visibility-changed': unknown;
-    dispose: unknown;
 }
 
 class TileMesh
@@ -965,12 +964,12 @@ class TileMesh
         return this._childTiles[quadrant]?.getLeafThatContains(x, y);
     }
 
-    public dispose(): void {
+    public override dispose(): void {
         if (this.disposed) {
             return;
         }
+        super.dispose();
         this.disposed = true;
-        this.dispatchEvent({ type: 'dispose' });
 
         this.forEachMaterial(m => m.dispose());
         this.geometry.dispose();
