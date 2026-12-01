@@ -313,6 +313,7 @@ abstract class InstanceBase extends EventDispatcher<InstanceEvents> {
 
         this._engine.dispose();
         this._view.dispose();
+        this._mainLoop.dispose();
 
         this.onAfterDispose();
 
