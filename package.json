@@ -3,29 +3,38 @@
     "version": "3.0.0-beta.1",
     "description": "A JS/WebGL framework for 3D geospatial data visualization",
     "keywords": [
-        "front-end",
-        "web",
-        "framework",
-        "webgl",
-        "webgl2",
-        "geography",
-        "gis",
-        "geospatial",
-        "3d",
         "3D",
+        "3d",
+        "3dtiles",
+        "framework",
+        "front-end",
+        "geography",
+        "geojson",
+        "geometry",
+        "geospatial",
+        "gis",
+        "layer",
+        "map",
+        "openlayers",
+        "pointcloud",
+        "raster",
         "three",
         "three.js",
-        "openlayers",
-        "map",
-        "layer",
-        "visualization",
-        "pointcloud",
-        "3dtiles",
-        "raster",
         "vector",
-        "geojson",
-        "geometry"
+        "visualization",
+        "web",
+        "webgl",
+        "webgl2"
     ],
+    "homepage": "https://giro3d.org/",
+    "bugs": {
+        "url": "https://gitlab.com/giro3d/giro3d/-/issues"
+    },
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://gitlab.com/giro3d/giro3d.git"
+    },
     "scripts": {
         "check-circular-dependencies": "madge -c --extensions ts ./src",
         "check-hyperlinks": "node tasks/validate-hyperlinks.mjs -i build/site",
@@ -70,21 +79,6 @@
         "watch": "node observer.mjs ./src ./build/giro3d",
         "prepare": "husky"
     },
-    "repository": {
-        "type": "git",
-        "url": "git+https://gitlab.com/giro3d/giro3d.git"
-    },
-    "license": "MIT",
-    "bugs": {
-        "url": "https://gitlab.com/giro3d/giro3d/-/issues"
-    },
-    "homepage": "https://giro3d.org/",
-    "browserslist": [
-        ">0.5%",
-        "not dead",
-        "not op_mini all",
-        "Firefox ESR"
-    ],
     "dependencies": {
         "3d-tiles-renderer": "0.5.3",
         "chart.js": "^3.9.1",
@@ -95,11 +89,6 @@
         "lru-cache": "^10.0.1",
         "wkt-parser": "^1.5.2"
     },
-    "peerDependencies": {
-        "ol": "~10.8.0",
-        "proj4": "~2.19.0",
-        "three": "^0.181.0"
-    },
     "devDependencies": {
         "@babel/cli": "^7.25.7",
         "@babel/core": "^7.25.8",
@@ -109,7 +98,7 @@
         "@types/earcut": "^2.1.4",
         "@types/emscripten": "^1.39.13",
         "@types/geojson": "^7946.0.14",
-        "@types/three": "^0.181.0",
+        "@types/three": "^0.182.0",
         "@typescript-eslint/eslint-plugin": "^8.9.0",
         "@typescript-eslint/parser": "^8.9.0",
         "@vitest/coverage-v8": "^3.2.4",
@@ -174,6 +163,11 @@
         "webpack-dev-server": "^5.1.0",
         "webpack-glsl-loader": "^1.0.1"
     },
+    "peerDependencies": {
+        "ol": "~10.8.0",
+        "proj4": "~2.19.0",
+        "three": "^0.182.0"
+    },
     "lint-staged": {
         "**/*.{ts,vue,js,jsx,cjs,mjs}": [
             "eslint",
@@ -193,5 +187,11 @@
             "name": "cz_conventional_commits",
             "tag_format": "v$version"
         }
-    }
+    },
+    "browserslist": [
+        ">0.5%",
+        "not dead",
+        "not op_mini all",
+        "Firefox ESR"
+    ]
 }
