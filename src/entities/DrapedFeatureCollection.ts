@@ -323,6 +323,7 @@ export default class DrapedFeatureCollection extends Entity3D {
     public override type = 'DrapedFeatureCollection' as const;
     public readonly isDrapedFeatureCollection = true as const;
 
+    private readonly _initialMap: MapLike | null = null;
     private _map: MapLike | null = null;
 
     private readonly _drapingMode: DrapingMode | DrapingModeFunction;
@@ -406,7 +407,7 @@ export default class DrapedFeatureCollection extends Entity3D {
         this._source.addEventListener('updated', this._eventHandlers.onSourceUpdated);
 
         if (options.target) {
-            this.attach(options.target);
+            this._initialMap = options.target;
         }
     }
 
@@ -560,6 +561,9 @@ export default class DrapedFeatureCollection extends Entity3D {
 
     public override async preprocess(): Promise<void> {
         await this._source.initialize({ targetCoordinateSystem: this.instance.coordinateSystem });
+        if (this._initialMap) {
+            this.attach(this._initialMap);
+        }
     }
 
     /**
