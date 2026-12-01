@@ -76,6 +76,9 @@ The following people have contributed to Giro3D.
 
 - [Gary Edwards](https://gitlab.com/edwardsgary)
 
+- [Quaerite](https://quaerite.no)
+    - [Håvard Watland](https://gitlab.com/quaerite)
+
 ---
 
 The following organizations supported Giro3D:

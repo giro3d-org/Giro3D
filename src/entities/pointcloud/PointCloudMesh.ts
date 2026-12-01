@@ -22,7 +22,7 @@ import { nonNull } from '../../utils/tsutils';
 
 export interface PointCloudEventMap extends Object3DEventMap {
     'visibility-changed': unknown;
-    dispose: unknown;
+    dispose: object;
 }
 
 /** Options for constructing {@link PointCloudMesh} */
