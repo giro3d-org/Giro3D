@@ -312,18 +312,20 @@ export class ColorLayer<UserData extends LayerUserData = LayerUserData>
             const results: Feature[] = [];
             const radiusSqr = radius ** 2;
 
+            const { x, y } = coordinate.toVector2();
+
             // First, define a square extent around the point
             // We might get more features than wanted, so we'll need to filter them afterwards.
             const e = new Extent(
                 coordinate.crs,
-                coordinate.x - xTileRes * radius,
-                coordinate.x + xTileRes * radius,
-                coordinate.y - yTileRes * radius,
-                coordinate.y + yTileRes * radius,
+                x - xTileRes * radius,
+                x + xTileRes * radius,
+                y - yTileRes * radius,
+                y + yTileRes * radius,
             );
             const features = this.getVectorFeaturesInExtent(e);
 
-            const coordinateLayer = coordinate.as(layerProjection);
+            const coordinateLayer = coordinate.as(layerProjection).toVector2();
             const coord = [coordinateLayer.x, coordinateLayer.y];
             for (const feat of features) {
                 const geometry = feat.getGeometry();
@@ -351,7 +353,7 @@ export class ColorLayer<UserData extends LayerUserData = LayerUserData>
         }
 
         if ((this.source as VectorSource).isVectorSource && this.visible) {
-            const coordinateLayer = coordinate.as(layerProjection);
+            const coordinateLayer = coordinate.as(layerProjection).toVector2();
             const coord = [coordinateLayer.x, coordinateLayer.y];
             const olSource = (this.source as VectorSource).source;
             return olSource.getFeaturesAtCoordinate(coord);

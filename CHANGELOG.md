@@ -43,6 +43,7 @@ The new `Viewshed` displays visible and occluded regions in a fully customizable
 - **DrapedFeatureCollection**: properly handle opacity of features
 - **DrawToolPanel**: correctly handle globe coordinates
 - **Tiles3D**: listen for root tileset load event
+- **ColorLayer**: fix picking features on globes
 - **ConcurrentDownloader**: clear the real timeout handle instead of the configured duration
 - **renderer**: set viewport/scissor directly on render target
 - **core**: account for pixel ratio in sse
@@ -57,6 +58,19 @@ The new `Viewshed` displays visible and occluded regions in a fully customizable
 - **Map**: add some tolerance to `defaultSubdivisionStrategy`
 - **CoordinateSystem**: cache computed `id` instead of recomputing on every access
 - **Map**: use a non-recursive traversal of tiles
+
+## v2.0.9 (2026-12-01)
+
+### Fix
+
+- **MainLoop**: cancel animation frame requests when disposed (#711)
+
+## v2.0.8 (2026-11-26)
+
+### Perf
+
+- **PointCloud**: optimize sub-hierarchy deletion by visiting each subtree only once
+- **PointCloud**: optimize cleanup step by not traversing the entire hierarchy
 
 ## v2.0.7 (2026-11-10)
 
