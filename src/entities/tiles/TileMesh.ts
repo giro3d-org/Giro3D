@@ -28,7 +28,7 @@ import {
     type WebGLRenderer,
     type WebGLRenderTarget,
 } from 'three';
-import { type OBB } from 'three/examples/jsm/Addons.js';
+import { type OBB } from 'three/examples/jsm/math/OBB.js';
 
 import type Disposable from '../../core/Disposable';
 import type Ellipsoid from '../../core/geographic/Ellipsoid';

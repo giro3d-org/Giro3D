@@ -5,7 +5,7 @@
  */
 
 import { Box3, type Matrix4, type Sphere, type Vector3 } from 'three';
-import { OBB } from 'three/examples/jsm/Addons.js';
+import { OBB } from 'three/examples/jsm/math/OBB.js';
 
 import type ElevationRange from '../../core/ElevationRange';
 
