@@ -23,6 +23,7 @@ import PointCloudInspector from './PointCloudInspector';
 import ShapeInspector from './ShapeInspector';
 import SkyDomeInspector from './SkyDomeInspector';
 import Tiles3DInspector from './Tiles3DInspector';
+import DrapedFeatureCollectionInspector from './DrapedFeatureCollectionInspector';
 
 const customInspectors: Record<string, typeof EntityInspector<Entity3D>> = {
     Map: MapInspector,
@@ -38,6 +39,7 @@ const customInspectors: Record<string, typeof EntityInspector<Entity3D>> = {
     Glow: GlowInspector,
     OrientedImageCollection: ImageCollectionInspector,
     OrientedPanoramaCollection: ImageCollectionInspector,
+    DrapedFeatureCollection: DrapedFeatureCollectionInspector,
 };
 
 /**
