@@ -32,6 +32,7 @@
         "typecheck": "tsc --noEmit",
         "typecheck-examples": "tsc --noEmit --project examples/tsconfig.json",
         "_check-folders": "node tasks/check-folders.mjs src test examples",
+        "_check-bundle-sizes": "npm run build-package && node tasks/check-bundle-sizes.mjs",
         "_generate-type-definitions": "tsc --declaration --declarationMap --emitDeclarationOnly --project tsconfig.package.json",
         "_inline-workers": "node tasks/inline-workers.mjs build/giro3d",
         "_transpile": "shx rm -rf build/giro3d && shx mkdir -p build/giro3d && shx cp -rf src build/giro3d/src && cross-env BABEL_DISABLE_CACHE=1 babel --extensions .ts,.js src --out-dir build/giro3d",
