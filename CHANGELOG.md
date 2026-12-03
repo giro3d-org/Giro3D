@@ -34,6 +34,7 @@ The new `Viewshed` displays visible and occluded regions in a fully customizable
 - **Shape**: add the `getExtent()` method
 - **Extent**: add `fromPoints()` static method
 - **FeatureCollection**: add support for elevation option for points and lines (#518)
+- **DrapedFeatureCollection**: allow specify the target map directly in constructor
 - **CameraInspector**: enable setting camera position and target
 - **Inspector**: add rotation properties
 
