@@ -4,8 +4,9 @@
  * SPDX-License-Identifier: MIT
  */
 
-import type { Box3, ColorRepresentation } from 'three';
+import type { ColorRepresentation } from 'three';
 
+import { Box3 } from 'three';
 import {
     Box3Helper,
     BufferGeometry,
@@ -57,6 +58,7 @@ import {
 import { isOrthographicCamera, isPerspectiveCamera } from '../utils/predicates';
 import { AbortError } from '../utils/PromiseUtils';
 import StateMachine from '../utils/StateMachine';
+import { fit, getWorldSpaceBoundingBox } from '../utils/threeutils';
 import { nonNull } from '../utils/tsutils';
 import Entity3D from './Entity3D';
 import { PointCloudMesh } from './pointcloud/PointCloudMesh';
@@ -72,6 +74,8 @@ type NodeState = 'empty' | 'hidden' | 'loading' | 'displayed';
 const DEFAULT_CLEANUP_DELAY = 5000;
 const TEXTURE_SIZE = new Vector2(256, 256);
 const tmpVector3 = new Vector3();
+const tmpMinMax = { min: 0, max: 0 };
+const tmpBox = new Box3();
 const DEFAULT_COLORMAP = new ColorMap({
     colors: [new Color('black'), new Color('white')],
     min: 0,
@@ -1118,7 +1122,6 @@ class PointCloud<TUserData extends EntityUserData = EntityUserData>
 
             if (contentVisible) {
                 this.showNode(node);
-                this.updateMinMaxDistance(context, node);
             } else {
                 // Delete this node and its descendants
                 this.deleteNodeHierarchy(node);
@@ -1164,10 +1167,14 @@ class PointCloud<TUserData extends EntityUserData = EntityUserData>
 
         let totalPointCount = 0;
 
+        this._distance.min = +Infinity;
+        this._distance.max = -Infinity;
+
         this.traversePointCloudMeshes(node => {
             if (node.visible && node.material.visible) {
                 cachedMaterials.push(node.material);
                 totalPointCount += node.geometry.getAttribute('position').count;
+                this.updateMinMaxDistance(context, node);
                 if (this._shaderMode === MODE.TEXTURE) {
                     this._colorLayer?.update(context, node);
                 }
@@ -1257,13 +1264,19 @@ class PointCloud<TUserData extends EntityUserData = EntityUserData>
         return [];
     }
 
-    private updateMinMaxDistance(context: Context, node: PointCloudNode): void {
-        const bbox = this.getWorldSpaceVolume(node.volume);
-        const distance = context.distance.plane.distanceToPoint(bbox.getCenter(tmpVector3));
-        const radius = bbox.getSize(tmpVector3).length() * 0.5;
+    private updateMinMaxDistance(context: Context, node: PointCloudMesh): void {
+        const box = node.geometry.boundingBox;
 
-        this._distance.min = Math.min(this._distance.min, distance - radius);
-        this._distance.max = Math.max(this._distance.max, distance + radius);
+        if (!box) {
+            return;
+        }
+
+        const worldBox = getWorldSpaceBoundingBox(box, node.matrixWorld, tmpBox);
+
+        fit(context.view.camera, worldBox, tmpMinMax);
+
+        this._distance.min = Math.min(tmpMinMax.min, this._distance.min);
+        this._distance.max = Math.max(tmpMinMax.max, this._distance.max);
     }
 
     private traversePointCloudMaterials(callback: (m: PointCloudMaterial) => void): void {
