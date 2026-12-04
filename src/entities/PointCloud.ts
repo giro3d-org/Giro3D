@@ -498,7 +498,7 @@ class PointCloud<TUserData extends EntityUserData = EntityUserData>
     }
 
     private updateMaterials(): void {
-        this.forEachNodeInfo(info => {
+        this.forEachVisibleNodeInfo(info => {
             if (info.mesh != null) {
                 this.updateMaterial(info.mesh);
             }
@@ -601,22 +601,31 @@ class PointCloud<TUserData extends EntityUserData = EntityUserData>
         this._listeners.updateColorMap();
     }
 
+    private updateNodeUniforms(info: NodeInfo): void {
+        // We don't want to immediately update the colormap for nodes that are
+        // not completely loaded to avoid inconsistent situations where the node
+        // currently has an attribute that does not match the colormap (since the new
+        // attribute, that might match the colormap, is not loaded yet).
+        // This would cause a flickering that we want to avoid.
+        // For example: the current attribute is "intensity", and the colormap is tuned
+        // to this attribute. The user switches to attribute "Z", and changes the colormap
+        // to reflect this attribute. However, the data is asynchronously loading for the new
+        // attribute, so nodes would have the colormap for "Z" while _still_ displaying point
+        // data for "intensity".
+        // Only when the node is completely loaded that we update the material's colormap.
+        if (info.state === 'displayed' && info.mesh != null) {
+            this.updateMaterial(info.mesh);
+        }
+    }
+
     private updateUniforms(): void {
-        this.forEachNodeInfo(info => {
-            // We don't want to immediately update the colormap for nodes that are
-            // not completely loaded to avoid inconsistent situations where the node
-            // currently has an attribute that does not match the colormap (since the new
-            // attribute, that might match the colormap, is not loaded yet).
-            // This would cause a flickering that we want to avoid.
-            // For example: the current attribute is "intensity", and the colormap is tuned
-            // to this attribute. The user switches to attribute "Z", and changes the colormap
-            // to reflect this attribute. However, the data is asynchronously loading for the new
-            // attribute, so nodes would have the colormap for "Z" while _still_ displaying point
-            // data for "intensity".
-            // Only when the node is completely loaded that we update the material's colormap.
-            if (info.state === 'displayed' && info.mesh != null) {
-                this.updateMaterial(info.mesh);
+        traverseNode(this._rootNode, node => {
+            const info = this.getNodeInfo(node);
+            if (info.state === 'displayed') {
+                this.updateNodeUniforms(info);
+                return true;
             }
+            return false;
         });
     }
 
@@ -698,8 +707,18 @@ class PointCloud<TUserData extends EntityUserData = EntityUserData>
 
         if (needsReload) {
             // Let's reload the relevant nodes.
-            this.forEachNodeInfo(info => {
-                switch (info.state) {
+            traverseNode(this._rootNode, node => {
+                const info = this.getNodeInfo(node);
+                const state = info.state;
+
+                switch (state) {
+                    case 'empty':
+                        return false;
+                    case 'hidden':
+                        // Since the data is obsolete, we might as well destroy it right now,
+                        // instead of waiting for the expiration delay.
+                        this._stateMachine.transition(info, 'empty');
+                        return false;
                     case 'displayed':
                     case 'loading':
                         // We must reload the node's data, but only the attribute part.
@@ -712,17 +731,11 @@ class PointCloud<TUserData extends EntityUserData = EntityUserData>
                         this._stateMachine.transition(info, 'loading', {
                             allowSelfTransition: true,
                         });
-                        break;
-                    case 'hidden':
-                        // Since the data is obsolete, we might as well destroy it right now,
-                        // instead of waiting for the expiration delay.
-                        this._stateMachine.transition(info, 'empty');
-                        break;
+                        this.updateNodeUniforms(info);
+                        return true;
                 }
             });
         }
-
-        this.updateUniforms();
 
         this.notifyChange(this);
     }
@@ -1616,6 +1629,19 @@ class PointCloud<TUserData extends EntityUserData = EntityUserData>
         traverseNode(this._rootNode, node => {
             callbackfn(this.getNodeInfo(node));
             return true;
+        });
+    }
+
+    private forEachVisibleNodeInfo(callbackfn: (info: NodeInfo) => void): void {
+        traverseNode(this._rootNode, node => {
+            const info = this.getNodeInfo(node);
+
+            if (info.state === 'displayed') {
+                callbackfn(info);
+                return true;
+            }
+
+            return false;
         });
     }
 
