@@ -21,7 +21,6 @@ import type {
 
 import { GlobalCache } from '../core/Cache';
 import CoordinateSystem from '../core/geographic/CoordinateSystem';
-import * as Octree from '../core/Octree';
 import OperationCounter from '../core/OperationCounter';
 import RequestQueue from '../core/RequestQueue';
 import Fetcher from '../utils/Fetcher';
@@ -35,6 +34,9 @@ import { createLasView, readView, type Metadata } from './las/worker';
 import { PointCloudSourceBase } from './PointCloudSource';
 
 const deduplicatedQueue = new RequestQueue();
+
+const tmpCenter = new Vector3();
+const tmpSize = new Vector3();
 
 /**
  * Inject Fetcher into copc.js to perform range requests.
@@ -82,6 +84,53 @@ export interface COPCSourceOptions extends CommonOptions {
     url: string | Getter;
 }
 
+// The octant of an octree cell relative to its parent.
+// Zero means the first item in the direction, 1 means the second item.
+// Shape [X, Y, Z]
+type VoxelOctant = [0 | 1, 0 | 1, 0 | 1];
+
+// The ID of a single octree cell. This is a string version of the VoxelKey.
+// Shape is: depth-X-Y-Z
+type VoxelId = `${string}-${string}-${string}-${string}`;
+
+function getVoxelId(key: VoxelKey): VoxelId {
+    return `${key[0]}-${key[1]}-${key[2]}-${key[3]}`;
+}
+
+// A 4-number array that stores the coordinate of an octree cell.
+// [depth, X, Y, Z]
+type VoxelKey = Float32Array;
+
+function getVoxelKey(octant: VoxelOctant, parent: VoxelKey): VoxelKey {
+    const buf = new Float32Array(4);
+    const [qx, qy, qz] = octant;
+
+    // depth
+    buf[0] = parent[0] + 1;
+
+    // X
+    buf[1] = parent[1] * 2 + qx;
+    buf[2] = parent[2] * 2 + qy;
+    buf[3] = parent[3] * 2 + qz;
+
+    return buf;
+}
+
+// All 8 octants of an octree cell.
+const OCTANTS: VoxelOctant[] = [
+    // bottom nodes
+    [0, 0, 0],
+    [1, 0, 0],
+    [1, 1, 0],
+    [0, 1, 0],
+
+    // top nodes
+    [0, 0, 1],
+    [1, 0, 1],
+    [1, 1, 1],
+    [0, 1, 1],
+];
+
 /**
  * Data acquired from the remote file during initialization.
  */
@@ -91,93 +140,156 @@ interface RemoteData {
      * The actual volume of the LAS file. This is different from the volume of the octree.
      */
     volume: Box3;
-    nodes: Map<string, Hierarchy.Node>;
+    pages: Map<VoxelId, Hierarchy.Page>;
+    nodes: Map<VoxelId, Hierarchy.Node>;
+    rootGeometricError: number;
     dimensions: Dimension.Map;
 }
 
-interface NodeInternalData extends PointCloudNode {
-    x: number;
-    y: number;
-    z: number;
-    depth: number;
-}
+/**
+ * Opaque implementation of the {@link PointCloudNode} specific to COPC octrees.
+ * Note that most values are lazily evaluated since octrees have a fixed structure.
+ * This massively reduces the generation time for a subtree because we only create
+ * the root element. Then the children are only generated when accessed.
+ */
+class COPCNode implements PointCloudNode {
+    private readonly _cached: {
+        center: Vector3 | undefined;
+        volume: Box3 | undefined;
+        id: VoxelId | undefined;
+        children: COPCNode[] | undefined;
+    } = {
+        center: undefined,
+        volume: undefined,
+        id: undefined,
+        children: undefined,
+    };
 
-const tmpCenter = new Vector3();
-const tmpSize = new Vector3();
+    public readonly voxelKey: VoxelKey;
+    public readonly geometricError: number;
+    // All COPC nodes have data in them. Empty nodes are omitted from the COPC file.
+    public readonly hasData = true;
 
-function createChild(
-    sourceId: string,
-    nodes: Map<string, Hierarchy.Node>,
-    node: Octree.Octree<NodeInternalData>,
-    geometricError: number,
-    qx: 0 | 1,
-    qy: 0 | 1,
-    qz: 0 | 1,
-): Octree.Octree<NodeInternalData> | undefined {
-    const depth = node.depth + 1;
-    const x = node.x * 2 + qx;
-    const y = node.y * 2 + qy;
-    const z = node.z * 2 + qz;
+    public constructor(
+        public readonly octant: VoxelOctant,
+        public readonly sourceId: string,
+        private readonly rootGeometricError: number,
+        public readonly parent: COPCNode | undefined,
+        private readonly _nodeMap: Map<VoxelId, Hierarchy.Node>,
+        private readonly _pageMap: Map<VoxelId, Hierarchy.Page>,
+        private readonly _hierarchyMap: Map<VoxelId, COPCNode>,
+        private readonly _rootVolume: Box3,
+    ) {
+        this.voxelKey = parent ? getVoxelKey(octant, parent.voxelKey) : new Float32Array(4);
+        // Each nodes divides by two the geometric error of its parent.
+        this.geometricError = rootGeometricError / 2 ** this.depth;
 
-    const id = `${depth}-${x}-${y}-${z}`;
-
-    const childNode = nodes.get(id);
-    if (!childNode) {
-        return undefined;
+        // This is important as it fills the hierarchy map used later.
+        _hierarchyMap.set(this.id, this);
     }
 
-    const parentCenter = node.volume.getCenter(tmpCenter);
-    const halfSize = node.volume.getSize(tmpSize).divideScalar(2);
-
-    const sign = (v: number): number => (v === 0 ? -1 : 0);
-
-    const minx = parentCenter.x + halfSize.x * sign(qx);
-    const miny = parentCenter.y + halfSize.y * sign(qy);
-    const minz = parentCenter.z + halfSize.z * sign(qz);
-
-    const min = new Vector3(minx, miny, minz);
-    const max = min.clone().add(halfSize);
-
-    const volume = new Box3(min, max);
-
-    const center = volume.getCenter(new Vector3());
-
-    const child = Octree.create<NodeInternalData>(
-        {
-            depth,
-            x,
-            y,
-            z,
-            id,
-            center,
-            pointCount: childNode.pointCount,
-            geometricError,
-            hasData: childNode.pointCount > 0,
-            sourceId,
-            volume,
-        },
-        volume,
-        node,
-    );
-
-    return child;
-}
-
-async function loadSubtree(
-    getter: Getter,
-    root: Hierarchy.Page,
-    nodeMap: Map<string, Hierarchy.Node | undefined>,
-): Promise<void> {
-    const { nodes, pages } = await Copc.loadHierarchyPage(getter, root);
-
-    for (const [id, node] of Object.entries(nodes)) {
-        nodeMap.set(id, node);
-    }
-
-    for (const page of Object.values(pages)) {
-        if (page) {
-            await loadSubtree(getter, page, nodeMap);
+    public get id(): VoxelId {
+        if (this._cached.id != null) {
+            return this._cached.id;
         }
+
+        const vk = this.voxelKey;
+        this._cached.id = `${vk[0]}-${vk[1]}-${vk[2]}-${vk[3]}`;
+        return this._cached.id;
+    }
+
+    public get depth(): number {
+        return this.voxelKey[0];
+    }
+
+    public get volume(): Box3 {
+        if (this.parent == null) {
+            return this._rootVolume;
+        }
+
+        if (this._cached.volume) {
+            return this._cached.volume;
+        }
+
+        const parent = nonNull(this.parent);
+        const parentCenter = parent.volume.getCenter(tmpCenter);
+        const halfSize = parent.volume.getSize(tmpSize).divideScalar(2);
+
+        const [qx, qy, qz] = this.octant;
+        const sign = (v: number): number => (v === 0 ? -1 : 0);
+
+        const minx = parentCenter.x + halfSize.x * sign(qx);
+        const miny = parentCenter.y + halfSize.y * sign(qy);
+        const minz = parentCenter.z + halfSize.z * sign(qz);
+
+        const min = new Vector3(minx, miny, minz);
+        const max = min.clone().add(halfSize);
+
+        const volume = new Box3(min, max);
+        this._cached.volume = volume;
+        return volume;
+    }
+
+    public get center(): Vector3 {
+        if (this._cached.center) {
+            return this._cached.center;
+        }
+
+        this._cached.center = this.volume.getCenter(new Vector3());
+        return this._cached.center;
+    }
+
+    public readonly pointCount?: number | undefined = undefined;
+
+    /**
+     * Notifies that the children must be recreated.
+     * This is useful when the children list is partial (i.e only a subset
+     * of hierarchy pages are loaded at the moment.)
+     */
+    public invalidateChildrenList(): void {
+        this._cached.children = undefined;
+    }
+
+    public get children(): PointCloudNode[] | undefined {
+        if (this._cached.children) {
+            return this._cached.children as PointCloudNode[];
+        }
+
+        const children: COPCNode[] = [];
+        this._cached.children = undefined;
+
+        OCTANTS.forEach(childOctant => {
+            const voxelKey = getVoxelKey(childOctant, this.voxelKey);
+            const childId = getVoxelId(voxelKey);
+
+            // To know if an octree cell actually exists in the COPC file, we must check its
+            // presence in one of the two locations: the nodes and the pages.
+            // - If the cell is present in the node map, it means that its hierarchy page has been
+            // already loaded and is ready for display.
+            // - If the cell is present in the page map, it means that we know which page
+            // contains the info, but this page is not yet loaded.
+            // - If the cell is absent from both locations, it means it doesn't exist at all and
+            // should not be generated.
+            if (this._nodeMap.has(childId) || this._pageMap.has(childId)) {
+                const child = new COPCNode(
+                    childOctant,
+                    this.sourceId,
+                    this.rootGeometricError,
+                    this,
+                    this._nodeMap,
+                    this._pageMap,
+                    this._hierarchyMap,
+                    this._rootVolume,
+                );
+                children.push(child);
+            }
+        });
+
+        if (children.length > 0) {
+            this._cached.children = children;
+        }
+
+        return this._cached.children as PointCloudNode[] | undefined;
     }
 }
 
@@ -236,7 +348,7 @@ export default class COPCSource extends PointCloudSourceBase {
 
     private readonly _getter: Getter;
     private readonly _opCounter = new OperationCounter();
-    private readonly _nodeMap: Map<string, Octree.Octree<NodeInternalData>> = new Map();
+    private readonly _hierarchyMap: Map<VoxelId, COPCNode> = new Map();
     private readonly _filters: DimensionFilter[] = [];
     private readonly _options: PerfOptions = {
         decimate: 1,
@@ -293,6 +405,35 @@ export default class COPCSource extends PointCloudSourceBase {
         this._getter = typeof options.url === 'string' ? createGetter(options.url) : options.url;
     }
 
+    private async loadHierarchyPage(
+        page: Hierarchy.Page,
+        nodeMap: Map<VoxelId, Hierarchy.Node>,
+        pageMap: Map<VoxelId, Hierarchy.Page>,
+    ): Promise<Hierarchy.Subtree> {
+        const key = `copc-${this.id}-page-${page.pageOffset}-${page.pageLength}`;
+
+        let hierarchyPage = GlobalCache.get(key) as Hierarchy.Subtree | undefined;
+
+        if (hierarchyPage == null) {
+            hierarchyPage = await Copc.loadHierarchyPage(this._getter, page);
+            GlobalCache.set(key, hierarchyPage);
+        }
+
+        for (const [id, subPage] of Object.entries(hierarchyPage.pages)) {
+            if (subPage) {
+                pageMap.set(id as VoxelId, subPage);
+            }
+        }
+
+        for (const [id, node] of Object.entries(hierarchyPage.nodes)) {
+            if (node) {
+                nodeMap.set(id as VoxelId, node);
+            }
+        }
+
+        return hierarchyPage;
+    }
+
     protected async initializeOnce(): Promise<this> {
         const counter = this._opCounter;
 
@@ -306,22 +447,25 @@ export default class COPCSource extends PointCloudSourceBase {
 
         const volume = new Box3(new Vector3(minx, miny, minz), new Vector3(maxx, maxy, maxz));
 
-        const nodes = new Map<string, Hierarchy.Node>();
+        const nodes = new Map<VoxelId, Hierarchy.Node>();
+        const pages = new Map<VoxelId, Hierarchy.Page>();
 
-        await loadSubtree(this._getter, copc.info.rootHierarchyPage, nodes).finally(() =>
+        await this.loadHierarchyPage(copc.info.rootHierarchyPage, nodes, pages).finally(() =>
             counter.decrement(),
         );
 
-        const rootNode = nonNull(nodes.get('0-0-0-0'), 'FATAL: no root node in the LAS file.');
+        const root = nonNull(nodes.get('0-0-0-0'), 'FATAL: no root node in the LAS file.');
 
-        const rootView = await this.loadPointDataView(this._getter, copc, rootNode).finally(() =>
+        const rootView = await this.loadPointDataView(this._getter, copc, root).finally(() =>
             counter.decrement(),
         );
 
         this._data = {
             copc,
             nodes,
+            pages,
             volume,
+            rootGeometricError: copc.info.spacing,
             dimensions: rootView.dimensions,
         };
 
@@ -355,75 +499,64 @@ export default class COPCSource extends PointCloudSourceBase {
         return Promise.resolve(result);
     }
 
-    public getHierarchy(): Promise<PointCloudNode> {
-        const { copc, nodes } = this.ensureInitialized();
+    public async getHierarchy(): Promise<PointCloudNode> {
+        const { copc, nodes, pages, rootGeometricError } = this.ensureInitialized();
 
         const [xmin, ymin, zmin, xmax, ymax, zmax] = copc.info.cube;
 
         const volume = new Box3(new Vector3(xmin, ymin, zmin), new Vector3(xmax, ymax, zmax));
 
-        const rootNode = nonNull(nodes.get('0-0-0-0'));
+        // const rootNode = nonNull(nodes.get('0-0-0-0'));
 
-        const rootGeometricError = copc.info.spacing;
+        const root: PointCloudNode = new COPCNode(
+            [0, 0, 0],
+            this.id,
+            rootGeometricError,
+            undefined,
+            nodes,
+            pages,
+            this._hierarchyMap,
 
-        const root = Octree.create<NodeInternalData>(
-            {
-                depth: 0,
-                x: 0,
-                y: 0,
-                z: 0,
-                id: '0-0-0-0',
-                volume,
-                center: volume.getCenter(new Vector3()),
-                pointCount: rootNode.pointCount,
-                geometricError: rootGeometricError,
-                hasData: rootNode.pointCount > 0,
-                sourceId: this.id,
-            },
             volume,
         );
-
-        const createChildren: (
-            node: Octree.Octree<NodeInternalData>,
-        ) => Octree.ChildrenList<Octree.Octree<NodeInternalData>> | undefined = node => {
-            const geometricError = rootGeometricError / 2 ** (node.depth + 1);
-            return [
-                // bottom nodes
-                createChild(this.id, nodes, node, geometricError, 0, 0, 0),
-                createChild(this.id, nodes, node, geometricError, 1, 0, 0),
-                createChild(this.id, nodes, node, geometricError, 1, 1, 0),
-                createChild(this.id, nodes, node, geometricError, 0, 1, 0),
-
-                // top nodes
-                createChild(this.id, nodes, node, geometricError, 0, 0, 1),
-                createChild(this.id, nodes, node, geometricError, 1, 0, 1),
-                createChild(this.id, nodes, node, geometricError, 1, 1, 1),
-                createChild(this.id, nodes, node, geometricError, 0, 1, 1),
-            ];
-        };
-
-        Octree.populate(root, createChildren);
-
-        Octree.traverse(root, n => {
-            this._nodeMap.set(n.id, n);
-            return true;
-        });
 
         return Promise.resolve(root);
     }
 
-    public async getNodeData(params: GetNodeDataOptions): Promise<PointCloudNodeData> {
-        const { nodes, copc } = this.ensureInitialized();
+    private async getNode(id: VoxelId): Promise<Hierarchy.Node> {
+        const { nodes, pages } = this.ensureInitialized();
 
-        const id = params.node.id;
-        const priority = -params.node.depth;
+        let nodeMetadata = nodes.get(id);
 
-        const node = nodes.get(id);
+        if (!nodeMetadata) {
+            const page = pages.get(id);
+            if (page) {
+                await this.loadHierarchyPage(page, nodes, pages);
+                nodeMetadata = nodes.get(id);
+                if (!nodeMetadata) {
+                    throw new Error('no such node: ' + id);
+                }
 
-        if (!node) {
-            throw new Error('no such node: ' + id);
+                // Now that we have loaded the hierarchy page for this node,
+                // we can construct the actual, correct children list for this node.
+                const copcNode = nonNull(this._hierarchyMap.get(id));
+                copcNode.invalidateChildrenList();
+            } else {
+                throw new Error('no such page: ' + id);
+            }
         }
 
+        return nodeMetadata;
+    }
+
+    public async getNodeData(params: GetNodeDataOptions): Promise<PointCloudNodeData> {
+        const { copc } = this.ensureInitialized();
+
+        const node = params.node as COPCNode;
+        const id = node.id as VoxelId;
+        const priority = -node.depth;
+
+        const copcNode = await this.getNode(id);
         const signal = params.signal;
 
         signal?.throwIfAborted();
@@ -432,13 +565,13 @@ export default class COPCSource extends PointCloudSourceBase {
 
         const dimensions = getDimensionsToRead(paramsAttributes, params.position, this._filters);
 
-        const octree = nonNull(this._nodeMap.get(id));
+        const octree = nonNull(this._hierarchyMap.get(id));
 
         const stride = this._options.decimate;
 
         const { x, y, z } = params.node.center;
         const metadata = {
-            pointCount: node.pointCount,
+            pointCount: copcNode.pointCount,
             pointDataRecordFormat: copc.header.pointDataRecordFormat,
             pointDataRecordLength: copc.header.pointDataRecordLength,
         };
@@ -461,7 +594,7 @@ export default class COPCSource extends PointCloudSourceBase {
 
         if (this._options.enableWorkers) {
             result = await this.loadNodeDataWithWorker(
-                node,
+                copcNode,
                 priority,
                 signal,
                 copc,
@@ -476,7 +609,7 @@ export default class COPCSource extends PointCloudSourceBase {
         } else {
             result = await this.loadNodeData(
                 copc,
-                node,
+                copcNode,
                 dimensions,
                 priority,
                 signal,

@@ -56,6 +56,7 @@ The new `Viewshed` displays visible and occluded regions in a fully customizable
 
 ### Perf
 
+- **COPCSource**: massively improve performance by not loading the entire hierarchy (#704)
 - **Globe**: improve `defaultGlobeSubdivisionStrategy`
 - **Map**: add some tolerance to `defaultSubdivisionStrategy`
 - **CoordinateSystem**: cache computed `id` instead of recomputing on every access

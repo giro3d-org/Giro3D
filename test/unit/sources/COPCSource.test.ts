@@ -56,7 +56,9 @@ describe('getHierarchy', () => {
         expect(root.parent).toBeUndefined();
         expect(root.sourceId).toEqual(source.id);
         expect(root.hasData).toEqual(true);
-        expect(root.children).toHaveLength(8);
+        // The root nodes does not have 8 children because
+        // COPC does not produce empty octree cells.
+        expect(root.children).toHaveLength(4);
     });
 });
 
