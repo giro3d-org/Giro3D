@@ -20,6 +20,17 @@ The new `Viewshed` displays visible and occluded regions in a fully customizable
 
 👉 Check the `viewshed` and `viewshed-on-terrain` examples to see it in action
 
+### Massive performance improvements on huge point clouds
+
+Point clouds are massively improved thanks to numerous optimizations:
+
+- COPC files use progressive hierarchy loading to allow almost instant display
+- COPC files use lazy evaluation of octree hiearchy to reduce memory footprint and CPU usage
+- In général, point clouds now visit nodes less often and only visit visible nodes when applicable
+
+For example, a 22 billion point COPC file would take around 27 seconds before anything is displayed.
+Now it takes only one second.
+
 ### BREAKING CHANGE
 
 - some types have moved from `Instance` to `InstanceBase`, such as `PickObjectsAtOptions`. Update your import paths to reflect this change.
