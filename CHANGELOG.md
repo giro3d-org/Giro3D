@@ -20,6 +20,17 @@ The new `Viewshed` displays visible and occluded regions in a fully customizable
 
 👉 Check the `viewshed` and `viewshed-on-terrain` examples to see it in action
 
+### Massive performance improvements on huge point clouds
+
+Point clouds are massively improved thanks to numerous optimizations:
+
+- COPC files use progressive hierarchy loading to allow almost instant display
+- COPC files use lazy evaluation of octree hiearchy to reduce memory footprint and CPU usage
+- In général, point clouds now visit nodes less often and only visit visible nodes when applicable
+
+For example, a 22 billion point COPC file would take around 27 seconds before anything is displayed.
+Now it takes only one second.
+
 ### BREAKING CHANGE
 
 - some types have moved from `Instance` to `InstanceBase`, such as `PickObjectsAtOptions`. Update your import paths to reflect this change.
@@ -34,6 +45,7 @@ The new `Viewshed` displays visible and occluded regions in a fully customizable
 - **Shape**: add the `getExtent()` method
 - **Extent**: add `fromPoints()` static method
 - **FeatureCollection**: add support for elevation option for points and lines (#518)
+- **DrapedFeatureCollection**: allow specify the target map directly in constructor
 - **CameraInspector**: enable setting camera position and target
 - **Inspector**: add rotation properties
 
@@ -43,6 +55,7 @@ The new `Viewshed` displays visible and occluded regions in a fully customizable
 - **DrapedFeatureCollection**: properly handle opacity of features
 - **DrawToolPanel**: correctly handle globe coordinates
 - **Tiles3D**: listen for root tileset load event
+- Fix banding/flickering in Eye Dome Lighting
 - **ColorLayer**: fix picking features on globes
 - **ConcurrentDownloader**: clear the real timeout handle instead of the configured duration
 - **renderer**: set viewport/scissor directly on render target
@@ -54,6 +67,7 @@ The new `Viewshed` displays visible and occluded regions in a fully customizable
 
 ### Perf
 
+- **COPCSource**: massively improve performance by not loading the entire hierarchy (#704)
 - **Globe**: improve `defaultGlobeSubdivisionStrategy`
 - **Map**: add some tolerance to `defaultSubdivisionStrategy`
 - **CoordinateSystem**: cache computed `id` instead of recomputing on every access

@@ -1,34 +1,12 @@
-# TODO find a way to use stages with 2 parallel pipelines
-#
-# rationale: I'd like to have a 3 stages pipelines: install, test and deploy, and execute it for
-# each supported node version.
-#
-# I cannot really do that now because gitlab does not seem to support having 2 distinct pipelines.
-# the only thing you can do is:
-#
-#          stage install               stage test              stage deploy
-# *---- npm i with node 8----*----npm test with node 8----*---...
-#  \___ npm i with node 10__/ \___npm test with node 10___/
-#
-# this is problematic because I really don't want the node_modules/ folder to be mixed between
-# versions.
-#
-# Instead, we'd like to have:
-#
-# *---- npm i with node 8----*----npm test with node 8----*---...
-# *---- npm i with node 10---*----npm test with node 10___*---...
-#
-
 stages:
     - validate
-    - audit
+    - prepare
+    - check
     - build
-    - lint
-    - test
     - publish
 
 default:
-    image: node:lts-alpine
+    image: node:alpine
     interruptible: true
     tags:
         - saas-linux-large-amd64
@@ -55,127 +33,102 @@ cache:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
         - node_modules/
+    policy: pull
 
-## AUDIT STAGE
+## PREPARE STAGE
 
-audit:
-    stage: audit
-    script:
-        - npm audit --omit=dev
-    allow_failure: true
-
-## BUILD STAGE
-
-build_lts:
-    stage: build
-    # Don't have to wait for audit to finish
+install:
+    stage: prepare
     needs: []
-    script:
-        - npm i
-        - npm run make-package
-    artifacts:
-        paths:
-            - build
-            - giro3d-*.tgz
-        name: '$CI_COMMIT_REF_SLUG'
-
-build_current:
-    stage: build
-    # Don't have to wait for audit to finish
-    needs: []
-    image: node:current-alpine
     script:
         - export NODE_OPTIONS=--openssl-legacy-provider
-        - npm i
-        - npm run make-package
-
-build_site:
-    stage: build
-    needs:
-        - build_lts
-    script:
-        - apk add --no-cache git
-        - npm i
-        - npm run build
-        - node tasks/build-site.mjs
-        - mv build/site public
-    artifacts:
+        - npm ci
+    cache:
+        key: ${CI_COMMIT_REF_SLUG}
         paths:
-            - public
+            - node_modules/
+        policy: pull-push
 
-## LINT STAGE
+## VALIDATION STAGE
 
 check-commit-message:
     stage: validate
+    needs: []
     script:
-        - npm i
         - apk add --no-cache git
         - git fetch origin main
         - git remote set-head origin -a
         - npx commitlint -x @commitlint/config-conventional --from=origin/HEAD --to=${CI_COMMIT_SHA}
+    cache: []
 
 validate-branch-name:
     stage: validate
-    script:
-        - npm i
-        - npx --no-install validate-branch-name -t ${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}
-    rules:
-        - if: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
-
-lint:
-    stage: lint
-    # Don't have to wait for audit/build to finish
     needs: []
     script:
-        - npm i
+        - npx validate-branch-name -t ${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}
+    rules:
+        - if: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
+    cache: []
+
+## AUDIT STAGE
+
+audit:
+    stage: validate
+    needs: []
+    script:
+        - npm audit --omit=dev
+    allow_failure: true
+    cache: []
+
+## BUILD STAGE
+
+build-package:
+    stage: build
+    needs: [install]
+    script:
+        - npm run build-package
+
+build-examples:
+    stage: build
+    needs: [install]
+    script:
+        - npm run build-examples:dev
+
+## CHECK STAGE
+
+lint:
+    stage: check
+    needs: [install]
+    script:
         - npm run lint -- --max-warnings=0
 
-## TEST STAGE
-
-test_unit_lts:
-    stage: test
-    # Start as soon as build is done
-    needs:
-        - build_lts
+test:
+    stage: check
+    needs: [install]
     coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
     script:
-        - npm i
-        - npm run test-with-coverage
-    artifacts:
-        paths:
-            - build
-
-test_unit_current:
-    stage: test
-    # Start as soon as build is done
-    needs:
-        - build_current
-    coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
-    image: node:current-alpine
-    script:
-        - npm i
         - npm run test-with-coverage
 
 ## PUBLISH STAGE
 
-publish_prerelease_package:
+publish-prerelease-package:
     stage: publish
     interruptible: false
     retry: 1
+    needs: [install]
     script:
         - channel="$(echo "$CI_COMMIT_TAG" | sed -E 's/^v[0-9]+\.[0-9]+\.[0-9]+-([[:alnum:]]+)\.[0-9]+$/\1/')"
-        - npm i
         - npm run make-package
         - npm publish build/giro3d/ --access public --tag ${channel}
     rules:
         - if: '$CI_COMMIT_TAG && $CI_COMMIT_TAG =~ $version_pre_release'
 
-publish_package:
+publish-package:
     stage: publish
     interruptible: false
     retry: 1
+    needs: [install]
     script:
-        - npm i
         - npm run make-package
         - npm publish build/giro3d/ --access public
     rules:
@@ -185,12 +138,10 @@ pages:
     stage: publish
     # Start only if publishing package worked
     needs:
-        - publish_package
+        - install
+        - publish-package
     script:
-        - apk add --no-cache git
-        - npm i
-        - npm run build
-        - node tasks/build-site.mjs
+        - npm run build-site
         - mv build/site public
     artifacts:
         paths:

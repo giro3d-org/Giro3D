@@ -14,3 +14,4 @@ coverage
 build
 *.tgz
 .env.local
+.gitlab-ci-local/

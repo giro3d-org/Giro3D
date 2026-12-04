@@ -88,7 +88,7 @@ function updateColoring() {
         !shouldDisplayClassifications && attribute !== 'Color' ? 'flex' : 'none';
 
     if (options.mode !== 'layer') {
-        updateColorMap();
+        updateColorMap(true);
     }
 }
 
@@ -179,11 +179,13 @@ bindDropDown('ramp', ramp => {
     updateColorMap();
 });
 
-function updateColorMap() {
+function updateColorMap(updateMinMax = false) {
     if (entity && instance) {
         colorMap.colors = makeColorRamp(options.colorRamp);
 
-        updateColorMapMinMax();
+        if (updateMinMax) {
+            updateColorMapMinMax();
+        }
 
         instance.notifyChange();
     }
@@ -394,7 +396,7 @@ async function load(url) {
     setMax(volume.max.z, volume.min.z, volume.max.z);
 
     updateColoring();
-    updateColorMap();
+    updateColorMap(true);
 
     bindToggle('show-dataset', show => {
         entity.visible = show;

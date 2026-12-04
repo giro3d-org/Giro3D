@@ -13,7 +13,7 @@ varying vec2 vUv;
 
 float readDepth (float fragCoordZ) {
     float viewZ = perspectiveDepthToViewZ(fragCoordZ, cameraNear, cameraFar);
-    return log2(viewZToOrthographicDepth(viewZ, cameraNear, cameraFar));
+    return log2(-viewZ);
 }
 
 // inspiration from https://tel.archives-ouvertes.fr/tel-00438464/document and Potree
@@ -52,9 +52,10 @@ void main() {
                 sin(rad) * distance) / resolution;
 
             float fz = texture2D(depthTexture, vUv + offset).x;
+            if (fz == 1.0) continue;
             float zq = readDepth(fz);
 
-            s += max(0.0, -(zq - zp) / distance);
+            s += max(0.0, zp - zq);
         }
     }
     s = s / float(directions) / float(n);
