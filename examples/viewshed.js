@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { MapControls } from 'three/examples/jsm/Addons.js';
+import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 
 import CoordinateSystem from '@giro3d/giro3d/core/geographic/CoordinateSystem';
 import Instance from '@giro3d/giro3d/core/Instance';

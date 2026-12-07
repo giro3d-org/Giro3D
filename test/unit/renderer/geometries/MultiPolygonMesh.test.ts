@@ -5,7 +5,6 @@
  */
 
 import { MeshBasicMaterial } from 'three';
-import { LineMaterial } from 'three/examples/jsm/Addons.js';
 import { describe, expect, it, vitest } from 'vitest';
 
 import type PolygonMesh from '@giro3d/giro3d/renderer/geometries/PolygonMesh';
@@ -16,6 +15,7 @@ import MultiPolygonMesh, {
 import { isSimpleGeometryMesh } from '@giro3d/giro3d/renderer/geometries/SimpleGeometryMesh';
 
 import { makePolygonMesh } from './PolygonMesh.test';
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 
 function makeDefaultObjects(options?: {
     surfaceMaterial?: MeshBasicMaterial;
