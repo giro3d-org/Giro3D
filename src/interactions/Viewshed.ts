@@ -614,9 +614,14 @@ export class Viewshed implements Disposable {
             this._perspectiveCameraHelper?.update();
             this._perspectiveCameraHelper?.updateMatrixWorld(true);
 
+            // NOTE: viewshed computation uses observer as scene center to avoid floating point errors with large coordinates
+            // Instead of camera.matrixWorldInverse
+            const matrixWorldInverse = new Matrix4()
+                .extractRotation(this._camera.matrixWorld)
+                .transpose();
             this._viewProjection.multiplyMatrices(
                 (this._camera as PerspectiveCamera).projectionMatrix,
-                (this._camera as PerspectiveCamera).matrixWorldInverse,
+                matrixWorldInverse,
             );
         }
     }
