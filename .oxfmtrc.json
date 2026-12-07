@@ -1,0 +1,13 @@
+{
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    "singleQuote": true,
+    "jsxSingleQuote": true,
+    "arrowParens": "avoid",
+    "ignorePatterns": [
+        "package.json",
+        "package-lock.json",
+        "test/data",
+        "examples/data",
+        "site/templates"
+    ]
+}

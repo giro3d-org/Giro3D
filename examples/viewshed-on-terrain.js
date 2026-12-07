@@ -4,11 +4,14 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Feature } from 'ol';
 import { Circle } from 'ol/geom';
 import { Stroke, Style } from 'ol/style';
+import Feature from 'ol/Feature';
+
 import * as THREE from 'three';
-import { MapControls, TextureHelper } from 'three/examples/jsm/Addons.js';
+
+import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
+import { TextureHelper } from 'three/examples/jsm/helpers/TextureHelper.js';
 
 import Coordinates from '@giro3d/giro3d/core/geographic/Coordinates';
 import CoordinateSystem from '@giro3d/giro3d/core/geographic/CoordinateSystem';

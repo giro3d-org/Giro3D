@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: MIT
  */
 
-import type GUI from 'lil-gui';
 import type Feature from 'ol/Feature';
 import type { Circle, Geometry, MultiPoint, Point, SimpleGeometry } from 'ol/geom';
 import type { EventDispatcher, Material, Object3D } from 'three';
@@ -18,7 +17,6 @@ import type ElevationProvider from '../core/ElevationProvider';
 import type { FeatureExtrusionOffset, FeatureExtrusionOffsetCallback } from '../core/FeatureTypes';
 import type Extent from '../core/geographic/Extent';
 import type HasDefaultPointOfView from '../core/HasDefaultPointOfView';
-import type Instance from '../core/Instance';
 import type Layer from '../core/layer/Layer';
 import type PointOfView from '../core/PointOfView';
 import type {
@@ -45,8 +43,6 @@ import {
     type SurfaceMaterialGenerator,
 } from '../core/FeatureTypes';
 import { isElevationLayer } from '../core/layer/ElevationLayer';
-import EntityInspector from '../gui/EntityInspector';
-import EntityPanel from '../gui/EntityPanel';
 import GeometryConverter from '../renderer/geometries/GeometryConverter';
 import { isLineStringMesh } from '../renderer/geometries/LineStringMesh';
 import { isMultiPolygonMesh } from '../renderer/geometries/MultiPolygonMesh';
@@ -997,18 +993,3 @@ export default class DrapedFeatureCollection extends Entity3D {
         });
     }
 }
-
-class DrapedFeatureCollectionInspector extends EntityInspector<DrapedFeatureCollection> {
-    public constructor(gui: GUI, instance: Instance, entity: DrapedFeatureCollection) {
-        super(gui, instance, entity, {
-            visibility: true,
-            opacity: true,
-            boundingBoxColor: true,
-            boundingBoxes: true,
-        });
-
-        this.addController(entity, 'loadedFeatures');
-    }
-}
-
-EntityPanel.registerInspector('DrapedFeatureCollection', DrapedFeatureCollectionInspector);

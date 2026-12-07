@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Feature } from 'ol';
 import { LineString, Point } from 'ol/geom.js';
 import { Circle, Fill, Stroke, Style } from 'ol/style.js';
 import { AxesHelper, Group, PolarGridHelper, Vector3 } from 'three';
@@ -25,6 +24,7 @@ import { bindButton } from './widgets/bindButton.js';
 import { bindNumberInput } from './widgets/bindNumberInput.js';
 import { bindToggle } from './widgets/bindToggle.js';
 import StatusBar from './widgets/StatusBar.js';
+import Feature from 'ol/Feature.js';
 
 const instance = new Instance({
     target: 'view',

@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Feature } from 'ol';
 import { LineString, Point, Polygon } from 'ol/geom.js';
 import { Circle, Fill, Stroke, Style } from 'ol/style.js';
 import { Color, MathUtils } from 'three';
@@ -22,6 +21,7 @@ import { bindButton } from './widgets/bindButton.js';
 import { bindSlider } from './widgets/bindSlider.js';
 import { bindToggle } from './widgets/bindToggle.js';
 import StatusBar from './widgets/StatusBar.js';
+import Feature from 'ol/Feature.js';
 
 const extent = Extent.fromCenterAndSize(
     CoordinateSystem.epsg3857,
