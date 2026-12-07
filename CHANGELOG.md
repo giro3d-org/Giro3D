@@ -48,6 +48,7 @@ Now it takes only one second.
 - **DrapedFeatureCollection**: allow specify the target map directly in constructor
 - **CameraInspector**: enable setting camera position and target
 - **Inspector**: add rotation properties
+- Increase supported OpenLayers version range to 10.10
 
 ### Fix
 
