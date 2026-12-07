@@ -166,12 +166,11 @@
             "oxlint",
             "oxfmt"
         ],
-        "**/*.{json,jsonc,css,scss,ejs}": [
+        "**/*.{css,scss,ejs}": [
             "oxfmt"
         ],
         "**/*.md": [
-            "markdownlint",
-            "oxfmt"
+            "markdownlint"
         ]
     },
     "config": {
