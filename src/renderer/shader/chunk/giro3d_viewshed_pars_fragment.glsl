@@ -31,7 +31,11 @@ uniform mat4 viewProjection;
 uniform sampler2D visibilityMap;
 
 void applyFrustumViewshed(vec3 observer, vec3 fragmentPos) {
-    vec4 clipPos = viewProjection * vec4(fragmentPos, 1.0);
+
+    // Position relative to observer
+    vec3 relativePos = fragmentPos - observer;
+
+    vec4 clipPos = viewProjection * vec4(relativePos, 1.0);
     vec3 normalizedPos = clipPos.xyz / clipPos.w;
     vec2 uv = normalizedPos.xy * 0.5 + 0.5;
 
@@ -47,7 +51,7 @@ void applyFrustumViewshed(vec3 observer, vec3 fragmentPos) {
         float bias = nearFarBias.z;
         float range = far - near;
 
-        float dist = length(fragmentPos - origin);
+        float dist = length(relativePos);
         float depth = texture2D(visibilityMap, uv).r;
         float stored = near + (depth * range) + bias;
         bool visible = dist <= stored;
