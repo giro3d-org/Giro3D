@@ -1,6 +1,6 @@
 # Changelog
 
-## v3.0.0 (2026-11-10)
+## v3.0.0 (2026-12-09)
 
 This release brings two major improvements to Giro3D: **offscreen rendering** and **viewsheds**, as well as some performance improvements in various entities.
 
