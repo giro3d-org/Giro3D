@@ -167,7 +167,7 @@
             "oxlint",
             "oxfmt"
         ],
-        "**/*.{css,scss,ejs}": [
+        "**/*.{css,scss}": [
             "oxfmt"
         ],
         "**/*.md": [
