@@ -2,6 +2,7 @@
 #include <giro3d_common>
 #include <giro3d_terrain_pars_vertex>
 #include <giro3d_viewshed_pars_vertex>
+#include <giro3d_maskregion_pars_vertex>
 
 #include <common>
 #include <normal_pars_vertex>
@@ -50,6 +51,7 @@ void main() {
     #include <shadowmap_vertex>
     #include <fog_vertex>
     #include <giro3d_viewshed_vertex>
+    #include <giro3d_maskregion_vertex>
 
     vWorldPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;
     vHighPrecisionZW = gl_Position.zw;
