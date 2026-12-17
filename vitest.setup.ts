@@ -4,47 +4,39 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { vitest } from 'vitest';
+import { vi } from 'vitest';
 import 'vitest-canvas-mock';
+import { setupVitestCanvasMock } from 'vitest-canvas-mock';
 
-vitest.mock('three', async () => {
-    const three = await vitest.importActual('three');
+vi.mock('three', async () => {
+    setupVitestCanvasMock(window);
+    const three = await vi.importActual('three');
     return {
         ...three,
-        WebGLRenderer: vitest.fn().mockImplementation(() => {
-            let pixelRatio = 1;
-            return {
-                domElement: document.createElement('canvas'),
-                capabilities: {
-                    getMaxAnisotropy(): number {
-                        return 0;
-                    },
-                },
-                dispose: vitest.fn(),
-                setSize: vitest.fn(),
-                clear: vitest.fn(),
-                setClearColor: vitest.fn(),
-                setRenderTarget: vitest.fn(),
-                render: vitest.fn(),
-                getDrawingBufferSize: vitest.fn().mockReturnValue({ width: 10, height: 10 }),
-                getPixelRatio: vitest.fn(() => pixelRatio),
-                setPixelRatio: vitest.fn((value: number) => {
-                    pixelRatio = value;
-                }),
-                getContext(): { getParameter(): number; getExtension(): boolean } {
-                    return {
-                        getParameter(): number {
-                            return 0;
-                        },
-                        getExtension(): boolean {
-                            return true;
-                        },
-                    };
-                },
-                debug: {
+        WebGLRenderer: vi.fn(
+            class {
+                #pixelRatio = 1;
+                dispose = vi.fn();
+                domElement = document.createElement('canvas');
+                capabilities = {
+                    getMaxAnisotropy: vi.fn(() => 0),
+                };
+                setSize = vi.fn();
+                clear = vi.fn();
+                setClearColor = vi.fn();
+                setRenderTarget = vi.fn();
+                render = vi.fn();
+                getPixelRatio = () => this.#pixelRatio;
+                setPixelRatio = (r: number) => (this.#pixelRatio = r);
+                getDrawingBufferSize = vi.fn(() => ({ width: 10, height: 10 }));
+                debug = {
                     checkShaderErrors: false,
-                },
-            };
-        }),
+                };
+                getContext = vi.fn(() => ({
+                    getExtension: vi.fn(() => true),
+                    getParameter: vi.fn(() => 0),
+                }));
+            },
+        ),
     };
 });

@@ -18,6 +18,7 @@ export default defineConfig({
     },
     test: {
         globals: true,
+        pool: 'vmForks',
         exclude: ['**/node_modules/**', '**/build/**'],
         setupFiles: ['./vitest.setup.ts'],
         environment: 'jsdom',
