@@ -4,9 +4,16 @@
  * SPDX-License-Identifier: MIT
  */
 
-import type { BufferAttribute } from 'three';
+import type {
+    BufferAttribute,
+    Material,
+    Object3D,
+    WebGLProgramParametersWithUniforms,
+    WebGLRenderer,
+} from 'three';
 
 import {
+    MeshDepthMaterial,
     Float16BufferAttribute,
     Float32BufferAttribute,
     Int16BufferAttribute,
@@ -128,8 +135,152 @@ function getVertexAttributeType(attribute: BufferAttribute): VertexAttributeType
     throw new Error('unsupported vertex attribute type');
 }
 
+type beforeCompileHook = (
+    this: Material,
+    shader: WebGLProgramParametersWithUniforms,
+    renderer: WebGLRenderer,
+) => void;
+
+/**
+ * Installs a custom material hook on the material
+ *
+ * @param material - The material to modify
+ * @param key - The hook key (an arbitrary unique string identifier)
+ * @param callback - The onBeforeCompile hook
+ */
+function installMaterialHook(material: Material, key: string, callback: beforeCompileHook) {
+    if (!material.userData._materialHooks) {
+        material.userData._materialHooks = {};
+
+        material.onBeforeCompile = function (shader, renderer) {
+            const hooks = this.userData._materialHooks as Record<string, beforeCompileHook>;
+            Object.values(hooks).forEach((callback: beforeCompileHook) => {
+                callback.call(this, shader, renderer);
+            });
+        };
+        material.customProgramCacheKey = function () {
+            return Object.keys(this.userData._materialHooks).join('|');
+        };
+    }
+    if (!(key in material.userData._materialHooks)) {
+        material.userData._materialHooks[key] = callback;
+        material.needsUpdate = true;
+    }
+}
+
+/**
+ * Removes a custom material hook from the material
+ *
+ * @param material - The material to modify
+ * @param key - The hook key
+ */
+function removeMaterialHook(material: Material, key: string) {
+    if (material.userData._materialHooks && key in material.userData._materialHooks) {
+        delete material.userData._materialHooks[key];
+        material.needsUpdate = true;
+    }
+}
+
+/**
+ * Installs a custom shadow material hook on the object
+ *
+ * @param object - The object to modify
+ * @param key - The hook key (an arbitrary unique string identifier)
+ * @param callback - The onBeforeCompile hook
+ */
+function installObjectDepthMaterialHook(
+    object: Object3D,
+    key: string,
+    callback: beforeCompileHook,
+) {
+    if (!object.userData._depthMaterialHooks) {
+        object.userData._depthMaterialHooks = {};
+        object.userData._originalOnBeforeShadow = object.onBeforeShadow;
+
+        // Use onBeforeShadow to override the onBeforeCompile callback of the depth material
+        // NOTE: onBeforeShadow is called before onBeforeCompile on the depth material
+        object.onBeforeShadow = function (
+            renderer,
+            object,
+            camera,
+            shadowCamera,
+            geometry,
+            depthMaterial,
+        ) {
+            if (
+                !this.userData._depthMaterialHooks ||
+                Object.keys(this.userData._depthMaterialHooks).length === 0
+            ) {
+                // If no shadow material hooks are registered on the object, restore onBeforeCompile and onBeforeShadow
+                if (depthMaterial.userData._originalOnBeforeCompile) {
+                    depthMaterial.onBeforeCompile = depthMaterial.userData._originalOnBeforeCompile;
+                    delete depthMaterial.userData._originalOnBeforeCompile;
+                }
+                if (depthMaterial.userData._customProgramCacheKey) {
+                    depthMaterial.customProgramCacheKey =
+                        depthMaterial.userData._customProgramCacheKey;
+                    delete depthMaterial.userData._customProgramCacheKey;
+                }
+                if (this.userData._originalOnBeforeShadow) {
+                    this.onBeforeShadow = this.userData._originalOnBeforeShadow;
+                    delete this.userData._originalOnBeforeShadow;
+                }
+                delete depthMaterial.userData._materialHooks;
+                delete this.userData._depthMaterialHooks;
+                console.log('Uninstall onBeforeShadow');
+            } else if (!depthMaterial.userData._materialHooks) {
+                // If shadow material hooks are not yet installed on the depth material, install them
+                depthMaterial.userData._materialHooks = object.userData._depthMaterialHooks;
+                depthMaterial.userData._originalOnBeforeCompile = depthMaterial.onBeforeCompile;
+                depthMaterial.userData._customProgramCacheKey = depthMaterial.customProgramCacheKey;
+
+                depthMaterial.onBeforeCompile = function (shader, renderer) {
+                    const hooks = this.userData._materialHooks as Record<string, beforeCompileHook>;
+                    console.log('Compile with hooks ' + Object.keys(hooks).join('|'));
+                    Object.values(hooks).forEach((callback: beforeCompileHook) => {
+                        callback.call(this, shader, renderer);
+                    });
+                };
+                depthMaterial.customProgramCacheKey = function () {
+                    return Object.keys(this.userData._materialHooks).join('|');
+                };
+                depthMaterial.userData._materialHooksCacheKey =
+                    depthMaterial.customProgramCacheKey();
+                depthMaterial.needsUpdate = true;
+            } else if (
+                depthMaterial.customProgramCacheKey() !==
+                depthMaterial.userData._materialHooksCacheKey
+            ) {
+                // Hook keys changed, flag material as needing update
+                depthMaterial.userData._materialHooksCacheKey =
+                    depthMaterial.customProgramCacheKey();
+                depthMaterial.needsUpdate = true;
+            }
+        };
+    }
+    if (!(key in object.userData._depthMaterialHooks)) {
+        object.userData._depthMaterialHooks[key] = callback;
+    }
+}
+
+/**
+ * Removes a custom shadow material hook from the object
+ *
+ * @param object - The object to modify
+ * @param key - The hook key
+ */
+function removeObjectDepthMaterialHook(object: Object3D, key: string) {
+    if (object.userData._depthMaterialHooks && key in object.userData._depthMaterialHooks) {
+        delete object.userData._depthMaterialHooks[key];
+    }
+}
+
 export default {
     setDefine,
     setDefineValue,
     getVertexAttributeType,
+    installMaterialHook,
+    removeMaterialHook,
+    installObjectDepthMaterialHook,
+    removeObjectDepthMaterialHook,
 };

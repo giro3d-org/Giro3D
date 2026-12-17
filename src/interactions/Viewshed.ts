@@ -182,6 +182,7 @@ export class Viewshed implements Disposable {
         parameters: WebGLProgramParametersWithUniforms,
         renderer: WebGLRenderer,
     ) => void;
+    private _shaderKey: string;
 
     private _mode: ViewshedMode;
     private _textureSize: number;
@@ -210,6 +211,7 @@ export class Viewshed implements Disposable {
         this._occludedColor.copy(readColor(options.occludedColor ?? DEFAULT_OCCLUDED_COLOR));
 
         this._injectShader = this.injectShader.bind(this);
+        this._shaderKey = 'viewshed'; // NOTE: re-assigned in setupViewshedCamera
 
         // Create render target
         this.setupViewshedCamera();
@@ -245,16 +247,7 @@ export class Viewshed implements Disposable {
         const hasDefines = material as unknown as HasDefines;
         MaterialUtils.setDefine(hasDefines, 'VIEWSHED_CUBEMAP', false);
         MaterialUtils.setDefine(hasDefines, 'VIEWSHED_FRUSTUM', false);
-
-        if (material.userData.originalOnBeforeCompile !== undefined) {
-            material.onBeforeCompile = material.userData.originalOnBeforeCompile;
-            delete material.userData.originalOnBeforeCompile;
-        }
-        if (material.userData.originalCustomProgramCacheKey !== undefined) {
-            material.customProgramCacheKey = material.userData.originalCustomProgramCacheKey;
-            delete material.userData.originalCustomProgramCacheKey;
-        }
-        material.needsUpdate = true;
+        MaterialUtils.removeMaterialHook(material, this._shaderKey);
     }
 
     private patchMaterial(material: Material, cubemap: boolean): void {
@@ -278,19 +271,8 @@ export class Viewshed implements Disposable {
             parameters.uniforms.occludedColor = { value: this._occludedColor };
             parameters.uniformsNeedUpdate = true;
         } else {
-            if (material.onBeforeCompile !== this._injectShader) {
-                material.userData.originalOnBeforeCompile = material.onBeforeCompile;
-                material.userData.originalCustomProgramCacheKey = material.customProgramCacheKey;
-                material.onBeforeCompile = this._injectShader;
-                const shaderKey = MathUtils.generateUUID();
-                material.customProgramCacheKey = (): string => shaderKey;
-                material.needsUpdate = true;
-            }
+            MaterialUtils.installMaterialHook(material, this._shaderKey, this._injectShader);
         }
-    }
-
-    private setupObjects(): void {
-        this._objects.forEach(obj => this.prepareObjectForViewshed(obj));
     }
 
     private prepareObjectForViewshed(parent: Object3D | Entity3D): void {
@@ -317,6 +299,7 @@ export class Viewshed implements Disposable {
 
     private clearObjects(): void {
         this._objects.forEach(obj => this.restoreObjects(obj));
+        this._alreadyPatchedMaterialsIds.clear();
         this._objects = [];
     }
 
@@ -357,6 +340,7 @@ export class Viewshed implements Disposable {
     }
 
     private resetViewshedCamera(): void {
+        this._objects.forEach(obj => this.restoreObjects(obj));
         this._alreadyPatchedMaterialsIds.clear();
 
         if (this._camera) {
@@ -376,6 +360,7 @@ export class Viewshed implements Disposable {
 
     private setupViewshedCamera(): void {
         this.resetViewshedCamera();
+        this._shaderKey = `viewshed:${MathUtils.generateUUID()}`;
 
         if (this._mode === ViewshedMode.Omnidirectional) {
             const cubeRenderTarget = new WebGLCubeRenderTarget(this._textureSize, {
@@ -454,7 +439,6 @@ export class Viewshed implements Disposable {
     public set objects(objects: Array<Object3D | Entity3D>) {
         this.clearObjects();
         this._objects = [...objects];
-        this._objects.forEach(obj => this.prepareObjectForViewshed(obj));
     }
 
     /**
@@ -566,7 +550,7 @@ export class Viewshed implements Disposable {
         const renderer = this._instance.renderer;
         const scene = this._instance.scene;
 
-        this.setupObjects();
+        this._objects.forEach(obj => this.prepareObjectForViewshed(obj));
         this.setupCamera();
 
         // Render the viewshed
