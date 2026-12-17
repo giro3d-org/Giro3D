@@ -59,14 +59,14 @@ export type GlobeTerrainOptions = Omit<TerrainOptions, 'stitching'>;
 export function computeEllipsoidalImageSize(extent: Extent, ellipsoid: Ellipsoid): Vector2 {
     const dims = extent.dimensions(tempDims);
 
-    const meridianLength = ellipsoid.getMeridianArcLength(extent.north, extent.south);
+    const meridianLength = ellipsoid.getMeridianArcLength(extent.maxY, extent.minY);
 
     const centerLatitude = extent.center(tmpWGS84Coordinates).latitude;
 
     // Since the northern edge of the extent has a different size
     // than the southern edge (due to polar distortion), let's select the biggest edge.
     // For south hemisphere extent, the biggest edge is the northern one, and vice-versa.
-    const biggestEdgeLatitude = centerLatitude < 0 ? extent.north : extent.south;
+    const biggestEdgeLatitude = centerLatitude < 0 ? extent.maxY : extent.minY;
 
     // Let's compute the radius of the parallel at this latitude
     const parallelLength = ellipsoid.getParallelArcLength(biggestEdgeLatitude, dims.width);
@@ -206,7 +206,7 @@ class Globe extends Map {
         // that would lead to hundred or thousands of tiles displayed simultaneously.
         // Since pixels are extremely stretched in those places, the quality would not be
         // much improved anyway.
-        if (node.lod > 3 && (node.extent.north === 90 || node.extent.south === -90)) {
+        if (node.lod > 3 && (node.extent.maxY === 90 || node.extent.minY === -90)) {
             return false;
         }
 

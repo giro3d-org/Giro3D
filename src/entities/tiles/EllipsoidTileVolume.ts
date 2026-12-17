@@ -202,8 +202,8 @@ export default class EllipsoidTileVolume extends TileVolume {
         const p8 = this._ellipsoid.toCartesian(center.latitude, center.longitude, min);
         const p9 = this._ellipsoid.toCartesian(center.latitude, center.longitude, max);
 
-        const p10 = this._ellipsoid.toCartesian(extent.north, center.longitude, min);
-        const p11 = this._ellipsoid.toCartesian(extent.south, center.longitude, max);
+        const p10 = this._ellipsoid.toCartesian(extent.maxY, center.longitude, min);
+        const p11 = this._ellipsoid.toCartesian(extent.minY, center.longitude, max);
 
         const p12 = this._ellipsoid.toCartesian(center.latitude, extent.minX, min);
         const p13 = this._ellipsoid.toCartesian(center.latitude, extent.maxX, max);

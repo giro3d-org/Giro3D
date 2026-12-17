@@ -25,10 +25,10 @@ const instance = new Instance({
 });
 
 const extent = new Extent(CoordinateSystem.epsg4326, {
-    west: -25,
-    south: 36,
-    north: 65,
-    east: 65,
+    minX: -25,
+    minY: 36,
+    maxY: 65,
+    maxX: 65,
 }).as(instance.coordinateSystem);
 
 const map = new Map({

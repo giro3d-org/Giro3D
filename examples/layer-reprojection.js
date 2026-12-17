@@ -146,10 +146,10 @@ async function fetchCrs(code) {
     const crs = CoordinateSystem.register(id, proj, { throwIfFailedToRegisterWithProj: true });
 
     const extent = new Extent(CoordinateSystem.epsg4326, {
-        west: Number.parseFloat(minLon),
-        east: Number.parseFloat(maxLon),
-        north: Number.parseFloat(maxLat),
-        south: Number.parseFloat(minLat),
+        minX: Number.parseFloat(minLon),
+        maxX: Number.parseFloat(maxLon),
+        maxY: Number.parseFloat(maxLat),
+        minY: Number.parseFloat(minLat),
     });
 
     document.getElementById('srid').innerText = id;

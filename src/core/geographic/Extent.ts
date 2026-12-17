@@ -76,17 +76,6 @@ export class Extent {
         values: { minX: number; maxX: number; minY: number; maxY: number },
     );
     /**
-     * Creates an extent from the min/max XY values.
-     * @param crs - The coordinate system to use.
-     * @param values - The extent limits.
-     * @deprecated Due to ambiguity (not all coordinate systems are north-up), this constructor
-     * should not be used.
-     */
-    public constructor(
-        crs: CoordinateSystem,
-        values: { west: number; east: number; south: number; north: number },
-    );
-    /**
      * Creates an extent from the min/max XY values
      * @param crs - The coordinate system to use.
      * @param minX - The X coordinate of the left side of this extent.
@@ -104,11 +93,7 @@ export class Extent {
 
     public constructor(
         crs: CoordinateSystem,
-        arg0:
-            | number
-            | Coordinates
-            | { minX: number; maxX: number; minY: number; maxY: number }
-            | { west: number; east: number; south: number; north: number },
+        arg0: number | Coordinates | { minX: number; maxX: number; minY: number; maxY: number },
         arg1?: number | Coordinates,
         arg2?: number,
         arg3?: number,
@@ -322,26 +307,26 @@ export class Extent {
             cardinals[6].set(w, s);
             cardinals[7].set(w, cy);
 
-            let north = -Infinity;
-            let south = Infinity;
-            let east = -Infinity;
-            let west = Infinity;
+            let maxY = -Infinity;
+            let minY = Infinity;
+            let maxX = -Infinity;
+            let minX = Infinity;
 
             // convert the coordinates
             ProjUtils.transformVectors(this._crs, crs, cardinals);
 
             // loop over the coordinates
             for (let i = 0; i < cardinals.length; i++) {
-                north = Math.max(north, cardinals[i].y);
-                south = Math.min(south, cardinals[i].y);
-                east = Math.max(east, cardinals[i].x);
-                west = Math.min(west, cardinals[i].x);
+                maxY = Math.max(maxY, cardinals[i].y);
+                minY = Math.min(minY, cardinals[i].y);
+                maxX = Math.max(maxX, cardinals[i].x);
+                minX = Math.min(minX, cardinals[i].x);
             }
             return new Extent(crs, {
-                north,
-                south,
-                east,
-                west,
+                maxY,
+                minY,
+                maxX,
+                minX,
             });
         }
 
@@ -366,26 +351,10 @@ export class Extent {
     }
 
     /**
-     * @returns the horizontal coordinate of the westernmost side
-     * @deprecated Use {@link minX} instead.
-     */
-    public get west(): number {
-        return this.minX;
-    }
-
-    /**
      * The minimum X value of this extent (the X coordinate of the left side).
      */
     public get minX(): number {
         return this._values[SIDE.LEFT];
-    }
-
-    /**
-     * @returns the horizontal coordinate of the easternmost side
-     * @deprecated Use {@link maxX} instead.
-     */
-    public get east(): number {
-        return this.maxX;
     }
 
     /**
@@ -396,26 +365,10 @@ export class Extent {
     }
 
     /**
-     * @returns the vertical coordinate of the northernmost side
-     * @deprecated Use {@link maxY} instead.
-     */
-    public get north(): number {
-        return this.maxY;
-    }
-
-    /**
      * The maximum Y value of this extent (the Y coordinate of the top side).
      */
     public get maxY(): number {
         return this._values[SIDE.TOP];
-    }
-
-    /**
-     * @returns the horizontal coordinate of the southermost side
-     * @deprecated Use {@link minY} instead.
-     */
-    public get south(): number {
-        return this.minY;
     }
 
     /**
@@ -532,8 +485,8 @@ export class Extent {
 
     public getQuadrant(x: number, y: number): 0 | 1 | 2 | 3 {
         const dims = this.dimensions(tmpXY);
-        const midX = this.west + dims.width / 2;
-        const midY = this.south + dims.height / 2;
+        const midX = this.minX + dims.width / 2;
+        const midY = this.minY + dims.height / 2;
 
         if (x < midX) {
             if (y < midY) {
@@ -718,13 +671,13 @@ export class Extent {
         bottomPixels = Math.max(0, Math.floor(bottomPixels));
         topPixels = Math.min(gridHeight, Math.ceil(topPixels));
 
-        const west = gridExtent.minX + leftPixels * pixelWidth;
-        const east = gridExtent.minX + rightPixels * pixelWidth;
-        const south = gridExtent.minY + bottomPixels * pixelHeight;
-        const north = gridExtent.minY + topPixels * pixelHeight;
+        const minX = gridExtent.minX + leftPixels * pixelWidth;
+        const maxX = gridExtent.minX + rightPixels * pixelWidth;
+        const minY = gridExtent.minY + bottomPixels * pixelHeight;
+        const maxY = gridExtent.minY + topPixels * pixelHeight;
 
         return {
-            extent: new Extent(this.crs, west, east, south, north),
+            extent: new Extent(this.crs, minX, maxX, minY, maxY),
             width: rightPixels - leftPixels,
             height: topPixels - bottomPixels,
         };
@@ -748,17 +701,6 @@ export class Extent {
         values: { minX: number; maxX: number; minY: number; maxY: number },
     ): this;
     /**
-     * Sets the values of this extent from the min/max XY values.
-     * @param crs - The coordinate system to use.
-     * @param values - The extent limits.
-     * @deprecated Due to ambiguity (not all coordinate systems are north-up), this constructor
-     * should not be used.
-     */
-    public set(
-        crs: CoordinateSystem,
-        values: { west: number; east: number; south: number; north: number },
-    ): this;
-    /**
      * Sets the values of this extent from the min/max XY values
      * @param crs - The coordinate system to use.
      * @param minX - The X coordinate of the left side of this extent.
@@ -770,11 +712,7 @@ export class Extent {
 
     public set(
         crs: CoordinateSystem,
-        arg0:
-            | number
-            | Coordinates
-            | { minX: number; maxX: number; minY: number; maxY: number }
-            | { west: number; east: number; south: number; north: number },
+        arg0: number | Coordinates | { minX: number; maxX: number; minY: number; maxY: number },
         arg1?: number | Coordinates,
         arg2?: number,
         arg3?: number,
@@ -787,13 +725,7 @@ export class Extent {
         } else if (typeof arg0 === 'object') {
             const obj = arg0;
 
-            if ('west' in obj && 'east' in obj && 'south' in obj && 'north' in obj) {
-                // deprecated code path
-                this._values[SIDE.LEFT] = obj.west;
-                this._values[SIDE.RIGHT] = obj.east;
-                this._values[SIDE.BOTTOM] = obj.south;
-                this._values[SIDE.TOP] = obj.north;
-            } else if ('minX' in obj && 'maxX' in obj && 'minY' in obj && 'maxY' in obj) {
+            if ('minX' in obj && 'maxX' in obj && 'minY' in obj && 'maxY' in obj) {
                 this._values[SIDE.LEFT] = obj.minX;
                 this._values[SIDE.RIGHT] = obj.maxX;
                 this._values[SIDE.BOTTOM] = obj.minY;
@@ -834,10 +766,10 @@ export class Extent {
             return extents[0].clone();
         }
 
-        let south = +Infinity;
-        let north = -Infinity;
-        let east = -Infinity;
-        let west = +Infinity;
+        let minY = +Infinity;
+        let maxY = -Infinity;
+        let maxX = -Infinity;
+        let minX = +Infinity;
         let valid = false;
         let crs: CoordinateSystem | null = null;
 
@@ -855,14 +787,14 @@ export class Extent {
                 crs = e.crs;
             }
 
-            south = Math.min(e.minY, south);
-            north = Math.max(e.maxY, north);
-            east = Math.max(e.maxX, east);
-            west = Math.min(e.minX, west);
+            minY = Math.min(e.minY, minY);
+            maxY = Math.max(e.maxY, maxY);
+            maxX = Math.max(e.maxX, maxX);
+            minX = Math.min(e.minX, minX);
         }
 
         if (valid) {
-            return new Extent(extents[0].crs, west, east, south, north);
+            return new Extent(extents[0].crs, minX, maxX, minY, maxY);
         } else {
             return null;
         }
@@ -878,24 +810,24 @@ export class Extent {
                 `unsupported union between different CRSes (${extent.crs.id} and ${this.crs.id} differ)`,
             );
         }
-        const west = extent.minX;
-        if (west < this.minX) {
-            this._values[SIDE.LEFT] = west;
+        const minX = extent.minX;
+        if (minX < this.minX) {
+            this._values[SIDE.LEFT] = minX;
         }
 
-        const east = extent.maxX;
-        if (east > this.maxX) {
-            this._values[SIDE.RIGHT] = east;
+        const maxX = extent.maxX;
+        if (maxX > this.maxX) {
+            this._values[SIDE.RIGHT] = maxX;
         }
 
-        const south = extent.minY;
-        if (south < this.minY) {
-            this._values[SIDE.BOTTOM] = south;
+        const minY = extent.minY;
+        if (minY < this.minY) {
+            this._values[SIDE.BOTTOM] = minY;
         }
 
-        const north = extent.maxY;
-        if (north > this.maxY) {
-            this._values[SIDE.TOP] = north;
+        const maxY = extent.maxY;
+        if (maxY > this.maxY) {
+            this._values[SIDE.TOP] = maxY;
         }
     }
 
@@ -974,10 +906,10 @@ export class Extent {
      */
     public static fromBox3(crs: CoordinateSystem, box: Box3): Extent {
         return new Extent(crs, {
-            west: box.min.x,
-            east: box.max.x,
-            south: box.min.y,
-            north: box.max.y,
+            minX: box.min.x,
+            maxX: box.max.x,
+            minY: box.min.y,
+            maxY: box.max.y,
         });
     }
 
@@ -1049,8 +981,8 @@ export class Extent {
         stride: number,
     ): T {
         const dims = this.dimensions(tmpXY);
-        const west = this.minX;
-        const north = this.maxY;
+        const minX = this.minX;
+        const maxY = this.maxY;
 
         // The size of an horizontal/vertical step
         const xStep = dims.x / xSubdivs;
@@ -1062,8 +994,8 @@ export class Extent {
 
         for (let j = 0; j < yCount; j++) {
             for (let i = 0; i < xCount; i++) {
-                const x = west + xStep * i;
-                const y = north - yStep * j;
+                const x = minX + xStep * i;
+                const y = maxY - yStep * j;
 
                 const index = stride * (xCount * j + i);
                 target[index + 0] = x;
@@ -1110,11 +1042,11 @@ export class Extent {
 
         for (let x = 0; x < xSubdivs; x++) {
             for (let y = 0; y < ySubdivs; y++) {
-                const west = minX + x * w;
-                const south = minY + y * h;
-                const east = west + w;
-                const north = south + h;
-                const extent = new Extent(crs, west, east, south, north);
+                const left = minX + x * w;
+                const bottom = minY + y * h;
+                const right = left + w;
+                const top = bottom + h;
+                const extent = new Extent(crs, left, right, bottom, top);
                 result.push(extent);
             }
         }
@@ -1175,18 +1107,18 @@ export class Extent {
             return Extent.fullEquirectangularProjection;
         }
 
-        const west = 360 * (params.croppedAreaLeftPixels / params.fullPanoImageWidthPixels) - 180;
-        const north = 90 - 180 * (params.croppedAreaTopPixels / params.fullPanoImageHeightPixels);
-        const south =
-            north - 180 * (params.croppedAreaImageHeightPixels / params.fullPanoImageHeightPixels);
-        const east =
-            west + 360 * (params.croppedAreaImageWidthPixels / params.fullPanoImageWidthPixels);
+        const minX = 360 * (params.croppedAreaLeftPixels / params.fullPanoImageWidthPixels) - 180;
+        const maxY = 90 - 180 * (params.croppedAreaTopPixels / params.fullPanoImageHeightPixels);
+        const minY =
+            maxY - 180 * (params.croppedAreaImageHeightPixels / params.fullPanoImageHeightPixels);
+        const maxX =
+            minX + 360 * (params.croppedAreaImageWidthPixels / params.fullPanoImageWidthPixels);
 
         return new Extent(CoordinateSystem.equirectangular, {
-            west,
-            east,
-            south,
-            north,
+            minX,
+            maxX,
+            minY,
+            maxY,
         });
     }
 }
