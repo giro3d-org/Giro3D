@@ -32,12 +32,7 @@ const globe = new Globe({});
 instance.add(globe);
 
 const source = new VideoSource({
-    extent: new Extent(CoordinateSystem.epsg4326, {
-        west: -180,
-        east: +180,
-        south: -90,
-        north: +90,
-    }),
+    extent: Extent.WGS84,
     source: 'https://3d.oslandia.com/giro3d/videos/humidity.webm',
 });
 

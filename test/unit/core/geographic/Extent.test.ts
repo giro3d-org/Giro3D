@@ -13,10 +13,10 @@ import Extent from '@giro3d/giro3d/core/geographic/Extent';
 import OffsetScale from '@giro3d/giro3d/core/OffsetScale';
 
 const BOUNDS_EPSG4326 = new Extent(CoordinateSystem.epsg4326, {
-    south: -90,
-    north: +90,
-    east: +180,
-    west: -180,
+    minY: -90,
+    maxY: +90,
+    maxX: +180,
+    minX: -180,
 });
 
 const BOUNDS_EPSG3857 = new Extent(
@@ -42,19 +42,6 @@ describe('constructor', () => {
         expect(maxX).toEqual(withCoords.maxX);
         expect(minY).toEqual(withCoords.minY);
         expect(maxY).toEqual(withCoords.maxY);
-    });
-
-    it('should build the expected extent using deprecated keywords', () => {
-        const withKeywords = new Extent(CoordinateSystem.epsg4326, {
-            south: minY,
-            east: maxX,
-            north: maxY,
-            west: minX,
-        });
-        expect(minX).toEqual(withKeywords.minX);
-        expect(maxX).toEqual(withKeywords.maxX);
-        expect(minY).toEqual(withKeywords.minY);
-        expect(maxY).toEqual(withKeywords.maxY);
     });
 
     it('should build the expected extent using keywords', () => {
@@ -231,10 +218,10 @@ describe('check', () => {
 describe('as', () => {
     it('should throw if target CRS is invalid', () => {
         const original = new Extent(CoordinateSystem.epsg4326, {
-            south: -5,
-            east: 5,
-            north: 5,
-            west: -5,
+            minY: -5,
+            maxX: 5,
+            maxY: 5,
+            minX: -5,
         });
 
         expect(() => original.as(CoordinateSystem.unknown)).toThrow();
@@ -242,10 +229,10 @@ describe('as', () => {
 
     it('should return the original object if target CRS is same as source CRS', () => {
         const original = new Extent(CoordinateSystem.epsg4326, {
-            south: -5,
-            east: 5,
-            north: 5,
-            west: -5,
+            minY: -5,
+            maxX: 5,
+            maxY: 5,
+            minX: -5,
         });
 
         const projected = original.as(CoordinateSystem.epsg4326);
@@ -255,10 +242,10 @@ describe('as', () => {
 
     it('should return a different object if source and target CRSes are different', () => {
         const original = new Extent(CoordinateSystem.epsg4326, {
-            south: -5,
-            east: 5,
-            north: 5,
-            west: -5,
+            minY: -5,
+            maxX: 5,
+            maxY: 5,
+            minX: -5,
         });
 
         const projected = original.as(CoordinateSystem.epsg3857); // Spherical Mercator
@@ -423,10 +410,10 @@ describe('dimensions', () => {
 describe('isPointInside', () => {
     it('should return true if point is inside', () => {
         const extent = new Extent(CoordinateSystem.epsg4326, {
-            south: 25,
-            north: 30,
-            east: 54,
-            west: 52,
+            minY: 25,
+            maxY: 30,
+            maxX: 54,
+            minX: 52,
         });
         expect(extent.isPointInside(new Coordinates(CoordinateSystem.epsg4326, 53, 28, 0))).toBe(
             true,
@@ -437,10 +424,10 @@ describe('isPointInside', () => {
         'should ignore altitude/Z (z = %d)',
         z => {
             const extent = new Extent(CoordinateSystem.epsg4326, {
-                south: 25,
-                north: 30,
-                east: 54,
-                west: 52,
+                minY: 25,
+                maxY: 30,
+                maxX: 54,
+                minX: 52,
             });
             expect(
                 extent.isPointInside(new Coordinates(CoordinateSystem.epsg4326, 53, 28, z)),

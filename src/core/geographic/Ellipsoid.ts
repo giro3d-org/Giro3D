@@ -341,7 +341,7 @@ export class Ellipsoid {
         const dims = extent.dimensions(tmpDims);
 
         const width = this.getParallelArcLength(center.latitude, dims.width);
-        const height = this.getMeridianArcLength(extent.north, extent.south);
+        const height = this.getMeridianArcLength(extent.maxY, extent.minY);
 
         target = target ?? new Vector2();
 
