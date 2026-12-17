@@ -13,7 +13,6 @@ import type {
 } from 'three';
 
 import {
-    MeshDepthMaterial,
     Float16BufferAttribute,
     Float32BufferAttribute,
     Int16BufferAttribute,
