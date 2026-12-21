@@ -735,6 +735,8 @@ class PointCloud<TUserData extends EntityUserData = EntityUserData>
                         return true;
                 }
             });
+        } else {
+            this.updateMaterials();
         }
 
         this.notifyChange(this);
