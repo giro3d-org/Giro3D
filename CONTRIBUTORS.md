@@ -74,6 +74,8 @@ The following people have contributed to Giro3D.
 
 - [Kamil Piwowarski](https://gitlab.com/kapiwko)
 
+- [Gary Edwards](https://gitlab.com/edwardsgary)
+
 ---
 
 The following organizations supported Giro3D:

@@ -40,7 +40,11 @@ struct ScalarProperties {
     float weight;
     PointCloudColorMap colorMap;
 };
+// Chrome can lose the context when linking a classification shader with
+// an unused array of nested colour map samplers.
+#if defined(SCALAR_0) || defined(SCALAR_1) || defined(SCALAR_2)
 uniform ScalarProperties scalarProperties[3];
+#endif
 #if defined(SCALAR_0)
 attribute SCALAR_0_TYPE scalar;
 #endif

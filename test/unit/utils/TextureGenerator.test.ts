@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 
+import { readFileSync } from 'node:fs';
+
 import type { WebGLRenderer } from 'three';
 
 import {
@@ -16,7 +18,7 @@ import {
     Texture,
     UnsignedByteType,
 } from 'three';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { GetMemoryUsageContext } from '@giro3d/giro3d/core/MemoryUsage';
 
@@ -312,10 +314,39 @@ describe('createDataTexture', () => {
 });
 
 describe('decodeBlob', () => {
-    it('throws on unsupported media type', async () => {
-        const blob = new Blob([], { type: 'image/unsupported' });
-        await expect(TextureGenerator.decodeBlob(blob)).rejects.toThrow(/unsupported media type/);
+    afterEach(() => {
+        vi.restoreAllMocks();
     });
+
+    it.each(['image/jpeg', 'image/jpg', 'binary/octet-stream'])(
+        'passes JPEG data with MIME type %s to the decoder',
+        async type => {
+            const jpeg = new Uint8Array(readFileSync('graphics/giro3d_logo_big.jpg'));
+            const blob = new Blob([jpeg], { type });
+            const bitmap = await createImageBitmap(document.createElement('canvas'));
+            const decode = vi.spyOn(globalThis, 'createImageBitmap').mockResolvedValue(bitmap);
+
+            const texture = await TextureGenerator.decodeBlob(blob, { enableWorkers: false });
+
+            expect(decode).toHaveBeenCalledWith(blob, { imageOrientation: 'none' });
+            expect(texture).toBeInstanceOf(Texture);
+            expect(texture.image).toBe(bitmap);
+        },
+    );
+
+    it.each(['image/jpeg', 'image/jpg', 'binary/octet-stream'])(
+        'propagates decoding errors for non-image data with MIME type %s',
+        async type => {
+            const blob = new Blob(['not an image'], { type });
+            const error = new Error('Image decoding failed');
+            const decode = vi.spyOn(globalThis, 'createImageBitmap').mockRejectedValue(error);
+
+            await expect(TextureGenerator.decodeBlob(blob, { enableWorkers: false })).rejects.toBe(
+                error,
+            );
+            expect(decode).toHaveBeenCalledWith(blob, { imageOrientation: 'none' });
+        },
+    );
 });
 
 describe('computeMinMaxFromBuffer', () => {
