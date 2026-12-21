@@ -68,7 +68,8 @@
         "test-with-coverage": "vitest run --coverage test/unit",
         "test": "npm run lint -- --max-warnings=0 && npm run build && npm run test-with-coverage",
         "watch": "node observer.mjs ./src ./build/giro3d",
-        "prepare": "husky"
+        "prepare": "husky",
+        "changelog": "conventional-changelog -p conventionalcommits -i CHANGELOG.md -s"
     },
     "repository": {
         "type": "git",
@@ -124,6 +125,8 @@
         "colormap": "^2.3.2",
         "commander": "^12.1.0",
         "concurrently": "^9.0.1",
+        "conventional-changelog": "^8.1.3",
+        "conventional-changelog-conventionalcommits": "^10.4.3",
         "copy-webpack-plugin": "^14.0.0",
         "cross-env": "^7.0.3",
         "docco-next": "^0.9.14",
@@ -143,6 +146,7 @@
         "path": "^0.12.7",
         "process": "^0.11.10",
         "sass": "^1.70.0",
+        "semver": "^7.8.6",
         "shiki": "^1.22.0",
         "shx": "^0.4.0",
         "ts-node": "^10.9.2",
