@@ -19,12 +19,12 @@ export default defineConfig({
     test: {
         globals: true,
         pool: 'vmForks',
-        exclude: ['**/node_modules/**', '**/build/**'],
+        exclude: ['**/node_modules/**', '**/build/**', '.gitlab-ci-local/**'],
         setupFiles: ['./vitest.setup.ts'],
         environment: 'jsdom',
         coverage: {
             reporter: ['text'],
-            exclude: ['**/node_modules/**', '**/build/**'],
+            exclude: ['**/node_modules/**', '**/build/**', '.gitlab-ci-local/**'],
             include: ['**/src/**/*.ts'],
         },
     },
