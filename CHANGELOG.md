@@ -1,3 +1,15 @@
+## [3.1.0](https://gitlab.com/giro3d/giro3d/-/compare/v3.0.0...v3.1.0) (2026-12-22)
+
+### Features
+
+- **MaskRegion:** interaction to mask an area of the map (terrain and objects) ([4063a60](https://gitlab.com/giro3d/giro3d/-/commit/4063a60d5ce209018e408858ca8d7f618929f6ea))
+
+### Bug Fixes
+
+- **PointCloud:** guard unused scalar samplers ([c56851c](https://gitlab.com/giro3d/giro3d/-/commit/c56851c1fa0599debe7f042581dbc9ee48e2cf7c)), references [giro3d/giro3d#713](https://gitlab.com/giro3d/giro3d/-/issues/713)
+- **PointCloud:** update materials when changing weights ([#715](https://gitlab.com/giro3d/giro3d/-/issues/715)) ([4524a66](https://gitlab.com/giro3d/giro3d/-/commit/4524a669af60fa683514bc63130ae18606fcd0e7))
+- **TextureGenerator:** rely on createImageBitmap for checking correctness of data ([61e845e](https://gitlab.com/giro3d/giro3d/-/commit/61e845ed6bf09521afd60a5bb7c54ee2af1bffd4))
+
 ## v3.0.0 (2026-12-09)
 
 This release brings two major improvements to Giro3D: **offscreen rendering** and **viewsheds**, as well as some performance improvements in various entities.
