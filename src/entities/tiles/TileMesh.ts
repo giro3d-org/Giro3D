@@ -87,7 +87,7 @@ const tempAbsolutePosition = new Vector3();
 
 export interface TileMeshEventMap extends Object3DEventMap {
     'visibility-changed': unknown;
-    dispose: unknown;
+    dispose: object;
 }
 
 class TileMesh

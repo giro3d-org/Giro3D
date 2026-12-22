@@ -66,7 +66,7 @@ const tmpDims = new Vector2();
  * Events for nodes.
  */
 export interface LayerNodeEventMap extends Object3DEventMap {
-    dispose: unknown;
+    dispose: object;
     'visibility-changed': unknown;
 }
 

@@ -146,7 +146,7 @@ class FeatureTile extends Group {
         this.boundingBox = options.boundingBox;
     }
 
-    public dispose(set: Set<string | number>): void {
+    public disposeFeatures(set: Set<string | number>): void {
         this.traverse(obj => {
             if (isSimpleGeometryMesh<MeshUserData>(obj)) {
                 obj.dispose();
@@ -950,7 +950,7 @@ class FeatureCollection<UserData = EntityUserData> extends Entity3D<Entity3DEven
     }
 
     private disposeTile(tile: FeatureTile): void {
-        tile.dispose(this._tileIdSet);
+        tile.disposeFeatures(this._tileIdSet);
         this._rootMeshes.length = 0;
     }
 

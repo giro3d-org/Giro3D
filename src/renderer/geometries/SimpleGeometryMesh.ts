@@ -9,7 +9,7 @@ import type { Object3D, Object3DEventMap, Vector3 } from 'three';
 export type DefaultUserData = Record<string, unknown>;
 
 export interface SimpleGeometryMeshEventMap extends Object3DEventMap {
-    dispose: unknown;
+    dispose: object;
 }
 
 export type SimpleGeometryMeshTypes =
