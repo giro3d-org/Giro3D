@@ -46,7 +46,7 @@ instance.add(map);
 const wmtsLayers = [
     { layer: 'TRANSPORTNETWORKS.ROADS', imageFormat: 'image/png', zIndex: 2 },
     { layer: 'ADMINEXPRESS-COG.LATEST', imageFormat: 'image/png', zIndex: 1 },
-    { layer: 'ORTHOIMAGERY.ORTHOPHOTOS.BDORTHO', imageFormat: 'image/jpeg', zIndex: 0 },
+    { layer: 'ORTHOIMAGERY.ORTHOPHOTOS.ORTHO-EXPRESS.2023', imageFormat: 'image/jpeg', zIndex: 0 },
 ];
 
 /** @type {WmtsSource[]} */
