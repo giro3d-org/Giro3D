@@ -58,7 +58,6 @@ function copyWasmFiles(outputDir) {
     // Draco library
     copy('three', 'examples', 'jsm', 'libs', 'draco', 'draco_decoder.wasm');
     copy('three', 'examples', 'jsm', 'libs', 'draco', 'draco_decoder.js');
-    copy('three', 'examples', 'jsm', 'libs', 'draco', 'draco_encoder.js');
     copy('three', 'examples', 'jsm', 'libs', 'draco', 'draco_wasm_wrapper.js');
 
     // Basis library
