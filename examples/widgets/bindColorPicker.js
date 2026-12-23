@@ -13,7 +13,7 @@ import { Color } from 'three';
 /**
  * @param {string} id - The DOM element id.
  * @param {ColorPickerCallback} onChange - The change callback.
- * @returns {[ColorPickerCallback, import("three").ColorRepresentation, HTMLInputElement]} An array with 3
+ * @returns {[ColorPickerCallback, import("three").Color, HTMLInputElement]} An array with 3
  * elements: the callback to set the value from outside, the initial value, and the HTML element;
  */
 export function bindColorPicker(id, onChange) {
@@ -32,7 +32,7 @@ export function bindColorPicker(id, onChange) {
 
     const externalFunction = v => {
         element.value = `#${new Color(v).getHexString()}`;
-        onChange(element.value);
+        onChange(new Color(v));
     };
 
     return [externalFunction, new Color(element.value), element];

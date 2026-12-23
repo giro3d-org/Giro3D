@@ -28,7 +28,6 @@ import type PointCloudParameters from './PointCloudParameters';
 import type { WellKnown3DTilesPointCloudAttributes } from './PointCloudParameters';
 
 import PointCloudMaterial from '../../renderer/PointCloudMaterial';
-import { enablePointCloudPostProcessing } from '../../renderer/RenderPipeline';
 
 export function isPNTSScene(obj: object): obj is PNTSScene {
     return (obj as PNTSScene).isPoints && 'batchTable' in obj;
@@ -147,9 +146,6 @@ export default class PointCloudPlugin {
             material.setupFromGeometry(scene.geometry);
 
             this.updateMaterial(material);
-
-            // For compatibility with point-cloud post processing
-            enablePointCloudPostProcessing(scene);
 
             if (scene.geometry.boundingBox == null) {
                 scene.geometry.computeBoundingBox();

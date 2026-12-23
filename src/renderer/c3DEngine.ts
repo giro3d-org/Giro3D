@@ -62,7 +62,12 @@ function createRenderTarget(
  * @returns True if the options requires a custom pipeline.
  */
 function requiresCustomPipeline(options: RenderingOptions): boolean {
-    return options.enableEDL || options.enableInpainting || options.enablePointCloudOcclusion;
+    return (
+        (options.effects != null && options.effects.length > 0) ||
+        options.enableEDL ||
+        options.enableInpainting ||
+        options.enablePointCloudOcclusion
+    );
 }
 
 // Structural, so it can be evaluated in a realm where HTMLDivElement is not declared at all
@@ -322,17 +327,22 @@ class C3DEngine {
             return;
         }
 
-        this.renderer.setClearColor(this.clearColor, this.clearAlpha);
-
-        this.renderer.clear();
-
         if (requiresCustomPipeline(this.renderingOptions)) {
             this.renderUsingCustomPipeline(scene, camera);
         } else {
+            this.renderer.setClearColor(this.clearColor, this.clearAlpha);
+            this.renderer.clear();
             this.renderer.render(scene, camera);
         }
 
         this.labelRenderer?.render(scene, camera);
+    }
+
+    private getRenderPipeline(): RenderPipeline {
+        if (!this._renderPipeline) {
+            this._renderPipeline = new RenderPipeline(this.renderer);
+        }
+        return this._renderPipeline;
     }
 
     /**
@@ -342,11 +352,10 @@ class C3DEngine {
      * @param camera - The camera.
      */
     public renderUsingCustomPipeline(scene: Object3D, camera: Camera): void {
-        if (!this._renderPipeline) {
-            this._renderPipeline = new RenderPipeline(this.renderer);
-        }
-
-        this._renderPipeline.render(scene, camera, this.width, this.height, this.renderingOptions);
+        const pipeline = this.getRenderPipeline();
+        pipeline.clearAlpha = this.clearAlpha;
+        pipeline.clearColor.set(this.clearColor);
+        pipeline.render(scene, camera, this.width, this.height, this.renderingOptions);
     }
 
     private acquireRenderTarget(datatype: TextureDataType): WebGLRenderTarget {
