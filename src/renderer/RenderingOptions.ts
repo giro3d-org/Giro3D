@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 
+import { Pass } from 'three/examples/jsm/postprocessing/Pass.js';
+
 /**
  * Exposes rendering options for the current Giro3D instance.
  *
@@ -58,6 +60,10 @@ class RenderingOptions {
      * @defaultValue true
      */
     public enableMSAA: boolean;
+    /**
+     * Optional custom effect passes to add to the render pipeline.
+     */
+    public effects?: Pass[];
 
     public constructor() {
         this.enableEDL = false;
@@ -68,6 +74,7 @@ class RenderingOptions {
         this.inpaintingDepthContribution = 0.5;
         this.enablePointCloudOcclusion = false;
         this.enableMSAA = true;
+        this.effects = undefined;
     }
 }
 

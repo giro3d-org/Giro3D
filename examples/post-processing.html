@@ -1,0 +1,132 @@
+---
+title: Post-processing
+shortdesc: Use three.js EffectComposer passes to add effects to the scene.
+longdesc: Passes can be used to add visual effects such as object outlines, depth of field, bloom, etc.
+attribution: © <a target="_blank" href="https://www.mapbox.com/">Mapbox</a>
+tags: [effects, rendering]
+---
+
+<div class="side-pane-with-status-bar" style="min-width: 15rem">
+    <div class="card">
+        <div class="card-header">Effects</div>
+        <div class="card-body">
+            <div class="input-group">
+                <span class="input-group-text flex-grow-1">Background</span>
+                <select
+                    class="btn btn-outline-secondary dropdown-toggle"
+                    id="background"
+                    autocomplete="off"
+                >
+                    <option selected value="skybox">Skybox</option>
+                    <option value="color">Solid color</option>
+                    <option value="none">Transparent</option>
+                </select>
+            </div>
+            <div class="input-group my-2">
+                <span class="input-group-text flex-grow-1">Antialiasing</span>
+                <select
+                    class="btn btn-outline-secondary dropdown-toggle"
+                    id="antialiasing"
+                    autocomplete="off"
+                >
+                    <option selected value="msaa">MSAA (default)</option>
+                    <option value="smaa">SMAA</option>
+                    <option value="fxaa">FXAA</option>
+                    <option value="none">None</option>
+                </select>
+            </div>
+
+            <div class="form-check">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="checkbox"
+                    id="afterimage"
+                    autocomplete="off"
+                />
+                <label class="form-check-label" for="afterimage">After image</label>
+            </div>
+            <div class="form-check">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="checkbox"
+                    id="bloom"
+                    autocomplete="off"
+                />
+                <label class="form-check-label" for="bloom">Bloom</label>
+            </div>
+            <div class="form-check">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="checkbox"
+                    id="tonemapping"
+                    autocomplete="off"
+                />
+                <label class="form-check-label" for="tonemapping">Tonemapping</label>
+            </div>
+            <div class="form-check">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="checkbox"
+                    id="blur"
+                    autocomplete="off"
+                />
+                <label class="form-check-label" for="blur">Blur</label>
+            </div>
+            <div class="form-check">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="checkbox"
+                    id="halftone"
+                    autocomplete="off"
+                />
+                <label class="form-check-label" for="halftone">Halftone</label>
+            </div>
+            <div class="form-check">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="checkbox"
+                    id="sepia"
+                    autocomplete="off"
+                />
+                <label class="form-check-label" for="sepia">Sepia</label>
+            </div>
+            <div class="form-check">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="checkbox"
+                    id="dotscreen"
+                    autocomplete="off"
+                />
+                <label class="form-check-label" for="dotscreen">Dotscreen</label>
+            </div>
+            <div class="form-check">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    checked="true"
+                    role="checkbox"
+                    id="outline"
+                    autocomplete="off"
+                />
+                <label class="form-check-label" for="outline">Outline</label>
+            </div>
+            <div class="form-check">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="checkbox"
+                    id="vignette"
+                    autocomplete="off"
+                />
+                <label class="form-check-label" for="vignette">Vignette</label>
+            </div>
+        </div>
+    </div>
+</div>

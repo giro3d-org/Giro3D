@@ -17,7 +17,6 @@ import type Disposable from '../../core/Disposable';
 import type Extent from '../../core/geographic/Extent';
 import type PointCloudMaterial from '../../renderer/PointCloudMaterial';
 
-import { enablePointCloudPostProcessing } from '../../renderer/RenderPipeline';
 import { nonNull } from '../../utils/tsutils';
 
 export interface PointCloudEventMap extends Object3DEventMap {
@@ -65,8 +64,6 @@ class PointCloudMesh<M extends PointCloudMaterial = PointCloudMaterial>
 
     public constructor(opts: PointCloudOptions<M>) {
         super(opts.geometry, opts.material);
-
-        enablePointCloudPostProcessing(this);
 
         this.extent = opts.extent ?? undefined;
         this.textureSize = opts.textureSize;
