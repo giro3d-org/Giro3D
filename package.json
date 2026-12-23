@@ -121,7 +121,6 @@
         "camera-controls": "^2.9.0",
         "chalk": "^5.3.0",
         "chokidar": "^4.0.1",
-        "circular-dependency-plugin": "^5.2.2",
         "colormap": "^2.3.2",
         "commander": "^12.1.0",
         "concurrently": "^9.0.1",
@@ -149,7 +148,6 @@
         "semver": "^7.8.6",
         "shiki": "^1.22.0",
         "shx": "^0.4.0",
-        "ts-node": "^10.9.2",
         "typedoc": "^0.28.10",
         "typedoc-github-theme": "^0.4.0",
         "typedoc-plugin-rename-defaults": "^0.7.3",
@@ -161,9 +159,7 @@
         "vitest-canvas-mock": "^1",
         "webgl-lint": "^1.11.3",
         "webpack": "^5.95.0",
-        "webpack-cli": "^5.1.4",
-        "webpack-dev-server": "^5.1.0",
-        "webpack-glsl-loader": "^1.0.1"
+        "webpack-dev-server": "^5.1.0"
     },
     "lint-staged": {
         "**/*.{ts,vue,js,jsx,cjs,mjs}": [
