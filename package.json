@@ -160,9 +160,7 @@
         "vitest-canvas-mock": "^1",
         "webgl-lint": "^1.11.3",
         "webpack": "^5.95.0",
-        "webpack-cli": "^5.1.4",
-        "webpack-dev-server": "^5.1.0",
-        "webpack-glsl-loader": "^1.0.1"
+        "webpack-dev-server": "^5.1.0"
     },
     "lint-staged": {
         "**/*.{ts,vue,js,jsx,cjs,mjs}": [
