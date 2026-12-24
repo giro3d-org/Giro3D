@@ -389,19 +389,16 @@ class PointCloudRenderer {
 
         stages.push(this.classic);
 
-        // EDL requires far & near properties on Camera, which may not exist
-        const cameraHasFarNear = 'far' in camera && 'near' in camera;
-
-        if (this.occlusion.enabled && cameraHasFarNear) {
+        if (this.occlusion.enabled) {
             stages.push(this.occlusion);
         }
-        if (this.inpainting.enabled && cameraHasFarNear) {
+        if (this.inpainting.enabled) {
             const fill_steps = this.inpainting.parameters.fill_steps as number;
             for (let i = 0; i < fill_steps; i++) {
                 stages.push(this.inpainting);
             }
         }
-        if (this.edl.enabled && cameraHasFarNear) {
+        if (this.edl.enabled) {
             stages.push(this.edl);
         }
 
