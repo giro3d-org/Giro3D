@@ -289,6 +289,7 @@ class C3DEngine {
             this.labelRenderer?.domElement.remove();
             this.renderer.domElement.remove();
         }
+        this._renderPipeline?.dispose();
         this.renderer.dispose();
     }
 

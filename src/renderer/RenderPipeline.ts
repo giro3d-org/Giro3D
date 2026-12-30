@@ -37,6 +37,7 @@ export default class RenderPipeline implements Disposable {
 
     public dispose(): void {
         this._effectComposer?.dispose();
+        this._renderPass.dispose();
     }
 
     private recreateEffectComposer(
